@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="VocabMaster — Aplikasi Pembelajaran Kosakata Bahasa Inggris Offline">
+<meta name="theme-color" content="#FF5F2E">
+<title>VocabMaster — Kuasai Kosakata Bahasa Inggris</title>
+
+<!-- PWA Manifest inline -->
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22VocabMaster%22%2C%22short_name%22%3A%22VocabMaster%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F5F0E8%22%2C%22theme_color%22%3A%22%23FF5F2E%22%7D">
+
+<style>
+/* =========================================================
+   FONTS — All embedded via system + web-safe fallback stack
+   No external font loading required. Uses system UI fonts
+   that look beautiful natively on every OS.
+   ========================================================= */
+:root {
+  --font-display: 'Trebuchet MS', 'Segoe UI Semibold', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --font-body: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Core Palette — Light */
+  --bg: #F5F0E8;
+  --bg2: #EDE8DC;
+  --bg3: #E4DDD0;
+  --surface: #FFFDF8;
+  --surface2: #F8F4EC;
+  --border: #D8D0C0;
+  --ink: #1A1510;
+  --ink2: #3D352A;
+  --ink3: #7A6E60;
+  --ink4: #A89E90;
+
+  --accent: #FF5F2E;
+  --accent2: #FFB800;
+  --accent3: #00C896;
+  --accent4: #5B8FFF;
+  --accent5: #C45BFF;
+  --easy: #00C896;
+  --good: #5B8FFF;
+  --hard: #FF5F2E;
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 32px;
+
+  --shadow-sm: 0 2px 8px rgba(26,21,16,.07);
+  --shadow: 0 4px 20px rgba(26,21,16,.10);
+  --shadow-lg: 0 8px 40px rgba(26,21,16,.14);
+  --shadow-accent: 0 4px 24px rgba(255,95,46,.30);
+
+  --nav-h: 64px;
+  --sidebar-w: 240px;
+  --anim: 220ms cubic-bezier(.4,0,.2,1);
+}
+[data-theme="dark"] {
+  --bg: #141210; --bg2: #1C1916; --bg3: #242018;
+  --surface: #201D18; --surface2: #2A2620;
+  --border: #38332A;
+  --ink: #F5F0E8; --ink2: #D8CFBE; --ink3: #9A8E7A; --ink4: #6A6050;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,.3);
+  --shadow: 0 4px 20px rgba(0,0,0,.4);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,.5);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  transition: background var(--anim), color var(--anim);
+  overflow-x: hidden;
+  font-size: 15px;
+  line-height: 1.5;
+}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+/* ── LOGIN ── */
+#login-screen {
+  min-height: 100vh; display: flex;
+  align-items: center; justify-content: center;
+  background: var(--bg); position: relative; overflow: hidden;
+}
+.login-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 800px 600px at 10% 20%, rgba(255,95,46,.13) 0%, transparent 60%),
+    radial-gradient(ellipse 600px 800px at 90% 80%, rgba(91,143,255,.13) 0%, transparent 60%),
+    radial-gradient(ellipse 500px 500px at 50% 50%, rgba(255,184,0,.07) 0%, transparent 70%);
+}
+.login-dots {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
+  background-size: 32px 32px; opacity: .45;
+}
+.login-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 44px 40px;
+  width: min(460px, calc(100vw - 32px));
+  box-shadow: var(--shadow-lg);
+}
+.login-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+.login-logo-icon {
+  width: 48px; height: 48px;
+  background: var(--accent); border-radius: var(--radius);
+  display: grid; place-items: center;
+  font-size: 22px; box-shadow: var(--shadow-accent); flex-shrink: 0;
+}
+.login-logo h1 { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: var(--ink); }
+.login-logo span { font-size: 10px; font-weight: 600; color: var(--ink4); letter-spacing: .08em; text-transform: uppercase; display: block; }
+.login-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+.login-sub { color: var(--ink3); font-size: 13px; margin-bottom: 24px; }
+
+/* ── FORMS ── */
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--ink2); margin-bottom: 5px; letter-spacing: .02em; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 11px 15px;
+  background: var(--bg2); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body); font-size: 14px; color: var(--ink);
+  transition: border-color var(--anim), box-shadow var(--anim); outline: none;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,95,46,.15);
+}
+.form-group textarea { resize: vertical; min-height: 72px; }
+.form-error { font-size: 11px; color: var(--hard); margin-top: 4px; display: none; }
+.form-error.show { display: block; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 10px 20px; border: none; border-radius: var(--radius-sm);
+  font-family: var(--font-body); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: transform var(--anim), box-shadow var(--anim), background var(--anim);
+  text-decoration: none; user-select: none; white-space: nowrap;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(.98); }
+.btn-primary { background: var(--accent); color: #fff; box-shadow: var(--shadow-accent); }
+.btn-primary:hover { box-shadow: 0 6px 28px rgba(255,95,46,.42); }
+.btn-secondary { background: var(--surface2); color: var(--ink2); border: 1.5px solid var(--border); }
+.btn-secondary:hover { background: var(--bg3); }
+.btn-ghost { background: transparent; color: var(--ink3); }
+.btn-ghost:hover { background: var(--bg2); color: var(--ink); }
+.btn-success { background: var(--easy); color: #fff; }
+.btn-info { background: var(--good); color: #fff; }
+.btn-full { width: 100%; }
+.btn-sm { padding: 7px 13px; font-size: 12px; }
+.btn-icon { padding: 9px; background: var(--surface2); border: 1.5px solid var(--border); border-radius: var(--radius-sm); color: var(--ink3); }
+.btn-icon:hover { color: var(--accent); border-color: var(--accent); }
+.btn-danger { background: rgba(255,95,46,.1); color: var(--hard); border: 1px solid rgba(255,95,46,.3); }
+
+.login-hint {
+  margin-top: 12px; padding: 10px 13px;
+  background: rgba(91,143,255,.08); border: 1px solid rgba(91,143,255,.2);
+  border-radius: var(--radius-sm); font-size: 12px; color: var(--ink3);
+}
+.login-hint strong { color: var(--accent4); }
+.offline-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 10px; font-size: 11px; color: var(--easy); font-weight: 600;
+}
+
+/* ── APP SHELL ── */
+#app-shell { display: none; min-height: 100vh; }
+#app-shell.active { display: flex; }
+
+.sidebar {
+  width: var(--sidebar-w); background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; bottom: 0;
+  z-index: 200; transition: transform var(--anim);
+}
+.sidebar-logo {
+  display: flex; align-items: center; gap: 10px;
+  padding: 18px 18px 14px; border-bottom: 1px solid var(--border);
+}
+.sidebar-logo-icon { width: 34px; height: 34px; background: var(--accent); border-radius: 10px; display: grid; place-items: center; font-size: 16px; flex-shrink: 0; }
+.sidebar-logo-text { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+.sidebar-logo-text span { display: block; font-family: var(--font-body); font-size: 10px; font-weight: 400; color: var(--ink4); letter-spacing: .06em; text-transform: uppercase; }
+.sidebar-nav { flex: 1; padding: 10px; overflow-y: auto; }
+.nav-item {
+  display: flex; align-items: center; gap: 11px;
+  padding: 10px 13px; border-radius: var(--radius-sm);
+  cursor: pointer; transition: background var(--anim), color var(--anim);
+  font-size: 13px; font-weight: 500; color: var(--ink3); margin-bottom: 2px;
+}
+.nav-item:hover { background: var(--bg2); color: var(--ink); }
+.nav-item.active { background: rgba(255,95,46,.12); color: var(--accent); font-weight: 600; }
+.nav-icon { font-size: 17px; width: 20px; text-align: center; }
+.nav-badge {
+  margin-left: auto; background: var(--accent); color: #fff;
+  font-size: 10px; font-weight: 700; padding: 2px 6px;
+  border-radius: 99px; min-width: 18px; text-align: center;
+}
+.sidebar-footer { padding: 10px; border-top: 1px solid var(--border); }
+.sidebar-user { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: var(--radius-sm); }
+.sidebar-avatar { width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.sidebar-user-info { flex: 1; min-width: 0; }
+.sidebar-user-name { font-size: 12px; font-weight: 600; color: var(--ink); }
+.sidebar-user-email { font-size: 11px; color: var(--ink4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sidebar-version { font-size: 10px; color: var(--ink4); text-align: center; padding: 6px 0 2px; letter-spacing: .04em; }
+
+.main-content { margin-left: var(--sidebar-w); flex: 1; min-width: 0; }
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 0 22px; height: var(--nav-h);
+  display: flex; align-items: center; gap: 10px;
+}
+.topbar-title { font-family: var(--font-display); font-size: 17px; font-weight: 700; flex: 1; }
+.topbar-actions { display: flex; gap: 7px; align-items: center; }
+.theme-toggle { width: 38px; height: 38px; background: var(--bg2); border: 1.5px solid var(--border); border-radius: var(--radius-sm); display: grid; place-items: center; cursor: pointer; font-size: 17px; transition: var(--anim); }
+.theme-toggle:hover { border-color: var(--accent); }
+.hamburger { display: none; width: 38px; height: 38px; background: var(--bg2); border: 1.5px solid var(--border); border-radius: var(--radius-sm); flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; }
+.hamburger span { display: block; width: 17px; height: 2px; background: var(--ink); border-radius: 2px; transition: var(--anim); }
+.offline-indicator {
+  font-size: 10px; font-weight: 700; padding: 3px 9px;
+  border-radius: 99px; display: none; align-items: center; gap: 4px;
+}
+.offline-indicator.offline { display: flex; background: rgba(255,95,46,.12); color: var(--hard); }
+.offline-indicator.online { display: flex; background: rgba(0,200,150,.12); color: var(--easy); }
+
+.page-content { padding: 24px 24px 90px; max-width: 1080px; }
+
+/* ── DASHBOARD ── */
+.dash-greeting { margin-bottom: 20px; }
+.dash-greeting h2 { font-family: var(--font-display); font-size: 24px; font-weight: 700; margin-bottom: 3px; }
+.dash-greeting p { color: var(--ink3); font-size: 13px; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(170px,1fr)); gap: 12px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px; position: relative; overflow: hidden;
+  transition: transform var(--anim), box-shadow var(--anim);
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.stat-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, var(--stat-c) 0%, transparent 60%); opacity: .07; pointer-events: none; }
+.stat-icon { font-size: 22px; margin-bottom: 8px; }
+.stat-value { font-family: var(--font-display); font-size: 30px; font-weight: 700; color: var(--stat-c, var(--ink)); line-height: 1; margin-bottom: 3px; }
+.stat-label { font-size: 11px; color: var(--ink4); font-weight: 500; }
+.dash-grid { display: grid; grid-template-columns: 1fr 320px; gap: 18px; }
+.wotd-card {
+  background: linear-gradient(135deg, var(--accent) 0%, #FF8F5E 100%);
+  border-radius: var(--radius-lg); padding: 24px; color: #fff;
+  position: relative; overflow: hidden;
+}
+.wotd-card::before { content: ''; position: absolute; right: -30px; top: -30px; width: 130px; height: 130px; background: rgba(255,255,255,.08); border-radius: 50%; }
+.wotd-label { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .7; margin-bottom: 8px; }
+.wotd-word { font-family: var(--font-display); font-size: 32px; font-weight: 700; margin-bottom: 3px; }
+.wotd-phonetic { font-size: 13px; opacity: .7; margin-bottom: 8px; }
+.wotd-pos { display: inline-block; padding: 3px 10px; background: rgba(255,255,255,.2); border-radius: 99px; font-size: 10px; font-weight: 700; margin-bottom: 10px; }
+.wotd-def { font-size: 13px; opacity: .9; line-height: 1.6; }
+.wotd-actions { display: flex; gap: 7px; margin-top: 14px; flex-wrap: wrap; }
+.wotd-btn { padding: 7px 13px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.3); border-radius: var(--radius-sm); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; transition: var(--anim); }
+.wotd-btn:hover { background: rgba(255,255,255,.3); }
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.section-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; }
+.section-link { font-size: 12px; color: var(--accent); cursor: pointer; font-weight: 500; }
+.section-link:hover { text-decoration: underline; }
+.goal-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+.goal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.goal-label { font-size: 13px; font-weight: 600; color: var(--ink2); }
+.goal-count { font-size: 12px; color: var(--ink4); }
+.progress-bar { height: 9px; background: var(--bg2); border-radius: 99px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 99px; transition: width .6s cubic-bezier(.4,0,.2,1); }
+.word-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; transition: var(--anim); font-size: 12px; margin: 3px; }
+.word-chip:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+.chip-pos { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: .05em; }
+.streak-display { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: linear-gradient(135deg, rgba(255,184,0,.15), rgba(255,95,46,.1)); border: 1px solid rgba(255,184,0,.3); border-radius: var(--radius); font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.streak-fire { font-size: 18px; }
+
+/* ── COLLECTION ── */
+.search-bar { display: flex; gap: 9px; margin-bottom: 16px; flex-wrap: wrap; }
+.search-input { flex: 1; min-width: 160px; padding: 10px 14px; background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font-body); font-size: 13px; color: var(--ink); outline: none; transition: var(--anim); }
+.search-input:focus { border-color: var(--accent); }
+.filter-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 16px; }
+.filter-chip { padding: 5px 12px; border-radius: 99px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); background: var(--surface); color: var(--ink3); transition: var(--anim); user-select: none; }
+.filter-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.filter-chip:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+.word-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+.word-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; cursor: pointer; transition: transform var(--anim), box-shadow var(--anim); }
+.word-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.word-card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+.word-card-word { font-family: var(--font-display); font-size: 19px; font-weight: 700; }
+.word-card-phonetic { font-size: 11px; color: var(--ink4); margin-top: 2px; }
+.word-card-actions { display: flex; gap: 5px; }
+.word-card-def { font-size: 12px; color: var(--ink2); line-height: 1.5; margin-bottom: 10px; }
+.word-card-example { font-size: 11px; color: var(--ink4); font-style: italic; border-left: 3px solid var(--border); padding-left: 9px; margin-bottom: 10px; line-height: 1.5; }
+.word-card-footer { display: flex; align-items: center; justify-content: space-between; }
+.word-card-stats { font-size: 10px; color: var(--ink4); }
+.mastery-bar { width: 55px; height: 4px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+.mastery-fill { height: 100%; border-radius: 99px; }
+.pos-noun { background: rgba(91,143,255,.15); color: var(--good); }
+.pos-verb { background: rgba(255,95,46,.12); color: var(--accent); }
+.pos-adjective { background: rgba(196,91,255,.12); color: var(--accent5); }
+.pos-adverb { background: rgba(0,200,150,.12); color: var(--easy); }
+.pos-phrase { background: rgba(255,184,0,.15); color: var(--accent2); }
+.pos-idiom { background: rgba(255,95,46,.08); color: var(--accent); }
+.empty-state { text-align: center; padding: 50px 20px; grid-column: 1/-1; }
+.empty-state-icon { font-size: 50px; margin-bottom: 14px; }
+.empty-state h3 { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 7px; }
+.empty-state p { color: var(--ink3); font-size: 13px; margin-bottom: 18px; }
+
+/* ── MODALS ── */
+.modal-overlay { position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,.5); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; padding: 16px; }
+.modal-overlay.open { display: flex; animation: fadeIn .18s ease; }
+@media(min-width:600px){ .modal-overlay { align-items: center; } }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.modal { background: var(--surface); border-radius: var(--radius-lg); width: min(580px, 100%); max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-lg); animation: slideUp .28s cubic-bezier(.4,0,.2,1); }
+@keyframes slideUp { from{transform:translateY(40px);opacity:0} to{transform:translateY(0);opacity:1} }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 22px 22px 0; margin-bottom: 18px; }
+.modal-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+.modal-close { width: 34px; height: 34px; background: var(--bg2); border: none; border-radius: var(--radius-sm); font-size: 16px; cursor: pointer; display: grid; place-items: center; color: var(--ink3); transition: var(--anim); }
+.modal-close:hover { background: var(--bg3); color: var(--ink); }
+.modal-body { padding: 0 22px 22px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.api-result { padding: 12px; background: var(--bg2); border-radius: var(--radius-sm); border: 1px solid var(--border); margin-top: 10px; display: none; }
+.api-result.show { display: block; }
+.api-result-word { font-family: var(--font-display); font-size: 17px; font-weight: 700; }
+.api-result-phonetic { font-size: 12px; color: var(--ink4); margin-bottom: 7px; }
+.api-result-defs { font-size: 12px; color: var(--ink2); }
+.offline-api-note { font-size: 11px; color: var(--ink4); margin-top: 7px; padding: 8px; background: rgba(255,184,0,.1); border-radius: var(--radius-sm); border: 1px solid rgba(255,184,0,.2); }
+
+/* ── FLASHCARD ── */
+.flashcard-container { display: flex; flex-direction: column; align-items: center; min-height: 70vh; justify-content: center; padding: 20px; }
+.flashcard-progress { width: 100%; max-width: 460px; margin-bottom: 18px; }
+.flashcard-progress-text { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink3); margin-bottom: 7px; }
+.scene { width: min(460px,100%); height: 290px; perspective: 1000px; cursor: pointer; margin-bottom: 24px; }
+.card-inner { width: 100%; height: 100%; transition: transform .6s cubic-bezier(.4,0,.2,1); transform-style: preserve-3d; position: relative; }
+.scene.flipped .card-inner { transform: rotateY(180deg); }
+.card-face { position: absolute; inset: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px; backface-visibility: hidden; box-shadow: var(--shadow); }
+.card-face.back { transform: rotateY(180deg); }
+.card-face-hint { font-size: 10px; color: var(--ink4); margin-bottom: 14px; text-transform: uppercase; letter-spacing: .1em; }
+.card-word { font-family: var(--font-display); font-size: 38px; font-weight: 700; text-align: center; margin-bottom: 7px; }
+.card-phonetic { font-size: 15px; color: var(--ink4); margin-bottom: 10px; }
+.card-pos-badge { padding: 3px 11px; border-radius: 99px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.card-def { font-size: 15px; color: var(--ink2); text-align: center; line-height: 1.6; margin-bottom: 10px; }
+.card-example { font-size: 12px; color: var(--ink4); font-style: italic; text-align: center; border-top: 1px solid var(--border); padding-top: 10px; width: 100%; line-height: 1.5; }
+.flashcard-ratings { display: flex; gap: 10px; }
+.rating-btn { flex: 1; padding: 13px; border: none; border-radius: var(--radius); font-family: var(--font-body); font-weight: 700; font-size: 14px; cursor: pointer; transition: transform var(--anim), box-shadow var(--anim); }
+.rating-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.rating-btn.hard { background: rgba(255,95,46,.15); color: var(--hard); }
+.rating-btn.good { background: rgba(91,143,255,.15); color: var(--good); }
+.rating-btn.easy { background: rgba(0,200,150,.15); color: var(--easy); }
+.flashcard-speaker { position: absolute; top: 12px; right: 12px; background: none; border: none; font-size: 18px; cursor: pointer; color: var(--ink4); transition: var(--anim); }
+.flashcard-speaker:hover { color: var(--accent); transform: scale(1.2); }
+
+/* ── QUIZ ── */
+.quiz-container { max-width: 580px; }
+.quiz-q-num { font-size: 11px; color: var(--ink4); margin-bottom: 5px; }
+.quiz-question { font-family: var(--font-display); font-size: 19px; font-weight: 700; line-height: 1.4; margin-bottom: 18px; }
+.quiz-options { display: flex; flex-direction: column; gap: 9px; }
+.quiz-option { padding: 14px 18px; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); cursor: pointer; font-size: 14px; transition: var(--anim); user-select: none; }
+.quiz-option:hover:not(.disabled) { border-color: var(--accent4); background: rgba(91,143,255,.05); }
+.quiz-option.correct { border-color: var(--easy); background: rgba(0,200,150,.1); color: var(--easy); font-weight: 600; }
+.quiz-option.wrong { border-color: var(--hard); background: rgba(255,95,46,.1); color: var(--hard); }
+.quiz-option.disabled { pointer-events: none; }
+.quiz-feedback { padding: 12px; border-radius: var(--radius-sm); margin-top: 14px; font-size: 13px; display: none; }
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct { background: rgba(0,200,150,.1); border: 1px solid rgba(0,200,150,.3); color: var(--easy); }
+.quiz-feedback.wrong { background: rgba(255,95,46,.1); border: 1px solid rgba(255,95,46,.3); color: var(--hard); }
+.quiz-score { font-family: var(--font-display); font-size: 64px; font-weight: 700; color: var(--accent); line-height: 1; margin-bottom: 7px; }
+.quiz-score-label { font-size: 15px; color: var(--ink3); margin-bottom: 20px; }
+
+/* ── MATCHING ── */
+.match-container { max-width: 680px; }
+.match-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.match-timer { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--accent); }
+.match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.match-col { display: flex; flex-direction: column; gap: 7px; }
+.match-item { padding: 12px 14px; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); cursor: pointer; font-size: 13px; font-weight: 500; transition: var(--anim); user-select: none; line-height: 1.4; }
+.match-item:hover { border-color: var(--accent4); background: rgba(91,143,255,.05); }
+.match-item.selected { border-color: var(--accent); background: rgba(255,95,46,.08); }
+.match-item.matched { border-color: var(--easy); background: rgba(0,200,150,.1); color: var(--easy); pointer-events: none; }
+.match-item.wrong { border-color: var(--hard); animation: shake .4s ease; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+
+/* ── SENTENCES ── */
+.sentence-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 10px; }
+.sentence-text { font-size: 15px; line-height: 1.6; margin-bottom: 6px; }
+.sentence-highlight { color: var(--accent); font-weight: 700; }
+.sentence-translation { font-size: 12px; color: var(--ink4); margin-bottom: 10px; }
+.sentence-actions { display: flex; gap: 7px; }
+
+/* ── WORD DETAIL ── */
+.detail-word { font-family: var(--font-display); font-size: 30px; font-weight: 700; margin-bottom: 3px; }
+.detail-phonetic { font-size: 13px; color: var(--ink4); margin-bottom: 10px; }
+.detail-pos-badge { display: inline-block; padding: 3px 11px; border-radius: 99px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 14px; }
+.detail-section { margin-bottom: 18px; }
+.detail-section-label { font-size: 10px; font-weight: 700; color: var(--ink4); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; }
+.detail-def { font-size: 14px; color: var(--ink2); line-height: 1.6; }
+.detail-example { font-size: 13px; font-style: italic; color: var(--ink3); border-left: 3px solid var(--accent); padding-left: 10px; line-height: 1.6; }
+.detail-note { padding: 10px 14px; background: rgba(255,184,0,.1); border: 1px solid rgba(255,184,0,.3); border-radius: var(--radius-sm); font-size: 12px; color: var(--ink2); }
+.detail-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 14px; }
+.detail-stat { text-align: center; padding: 10px; background: var(--bg2); border-radius: var(--radius-sm); }
+.detail-stat-val { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+.detail-stat-lbl { font-size: 10px; color: var(--ink4); }
+
+/* ── SETTINGS ── */
+.settings-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; }
+.settings-section-header { padding: 14px 18px; border-bottom: 1px solid var(--border); font-family: var(--font-display); font-size: 13px; font-weight: 700; }
+.settings-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); gap: 14px; }
+.settings-item:last-child { border-bottom: none; }
+.settings-item-info { flex: 1; }
+.settings-item-label { font-size: 13px; font-weight: 500; }
+.settings-item-desc { font-size: 11px; color: var(--ink4); margin-top: 2px; }
+.toggle-switch { width: 42px; height: 23px; background: var(--bg3); border-radius: 99px; position: relative; cursor: pointer; transition: var(--anim); border: none; flex-shrink: 0; }
+.toggle-switch.on { background: var(--accent); }
+.toggle-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; background: #fff; border-radius: 50%; transition: transform var(--anim); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.toggle-switch.on::after { transform: translateX(19px); }
+.select-inline { padding: 7px 11px; background: var(--bg2); border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font-body); font-size: 12px; color: var(--ink); outline: none; cursor: pointer; }
+.select-inline:focus { border-color: var(--accent); }
+
+/* ── CHART CANVAS (custom) ── */
+.chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+.chart-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; margin-bottom: 14px; }
+canvas.vm-chart { width: 100% !important; max-width: 100%; display: block; }
+
+/* ── FAB ── */
+.fab { position: fixed; bottom: 24px; right: 24px; z-index: 300; width: 54px; height: 54px; background: var(--accent); border: none; border-radius: 50%; font-size: 24px; color: #fff; cursor: pointer; box-shadow: var(--shadow-accent); display: grid; place-items: center; transition: transform var(--anim), box-shadow var(--anim); }
+.fab:hover { transform: scale(1.1) rotate(45deg); box-shadow: 0 8px 32px rgba(255,95,46,.5); }
+
+/* ── TOAST ── */
+.toast-container { position: fixed; top: 18px; right: 18px; z-index: 1000; display: flex; flex-direction: column; gap: 7px; pointer-events: none; }
+.toast { padding: 11px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); font-size: 12px; font-weight: 500; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 9px; animation: slideInRight .28s ease, fadeOut .3s ease 2.7s forwards; pointer-events: auto; min-width: 220px; }
+.toast.success { border-left: 4px solid var(--easy); }
+.toast.error { border-left: 4px solid var(--hard); }
+.toast.info { border-left: 4px solid var(--good); }
+@keyframes slideInRight { from{transform:translateX(100px);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes fadeOut { from{opacity:1} to{opacity:0;transform:translateX(20px)} }
+
+/* ── ONBOARDING ── */
+.onboarding-overlay { position: fixed; inset: 0; z-index: 900; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
+.onboarding-overlay.open { display: flex; }
+.onboarding-card { background: var(--surface); border-radius: var(--radius-xl); padding: 36px; width: min(440px,100%); text-align: center; box-shadow: var(--shadow-lg); }
+.onboarding-step-dots { display: flex; justify-content: center; gap: 7px; margin-bottom: 28px; }
+.step-dot { width: 7px; height: 7px; background: var(--border); border-radius: 99px; transition: var(--anim); }
+.step-dot.active { background: var(--accent); width: 22px; }
+.onboarding-icon { font-size: 56px; margin-bottom: 16px; }
+.onboarding-title { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin-bottom: 9px; }
+.onboarding-desc { color: var(--ink3); font-size: 13px; line-height: 1.7; margin-bottom: 24px; }
+.onboarding-nav { display: flex; gap: 10px; }
+
+/* ── CONFETTI ── */
+.confetti-piece { position: fixed; pointer-events: none; z-index: 9999; animation: confettiFall linear forwards; border-radius: 2px; }
+@keyframes confettiFall { to { transform: translateY(105vh) rotate(720deg); opacity: 0; } }
+
+/* ── SPINNER ── */
+.spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* ── TABS ── */
+.tabs { display: flex; gap: 0; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+.tab-btn { padding: 10px 18px; background: none; border: none; font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--ink3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: var(--anim); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-btn:hover:not(.active) { color: var(--ink); }
+
+/* ── SIDEBAR OVERLAY ── */
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 150; }
+.sidebar-overlay.open { display: block; }
+
+/* ── INSTALL BANNER ── */
+.install-banner {
+  display: none; position: fixed; bottom: 90px; right: 24px; z-index: 400;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow-lg);
+  max-width: 280px; font-size: 12px; animation: slideUp .3s ease;
+}
+.install-banner.show { display: block; }
+.install-banner h4 { font-family: var(--font-display); font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.install-banner p { color: var(--ink3); margin-bottom: 10px; line-height: 1.4; }
+.install-banner-actions { display: flex; gap: 7px; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-lg); }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; }
+  .hamburger { display: flex; }
+  .dash-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .page-content { padding: 14px 14px 80px; }
+  .match-grid { grid-template-columns: 1fr; }
+  .flashcard-ratings { flex-direction: column; }
+  .install-banner { bottom: 80px; right: 12px; left: 12px; max-width: none; }
+}
+@media(max-width:480px){
+  .stats-grid { grid-template-columns: repeat(2,1fr); }
+  .word-cards-grid { grid-template-columns: 1fr; }
+  .login-card { padding: 28px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast-container" id="toast-container"></div>
+<div id="confetti-container"></div>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="install-banner">
+  <h4>📱 Pasang sebagai App</h4>
+  <p>Install VocabMaster di perangkat Anda untuk akses offline penuh!</p>
+  <div class="install-banner-actions">
+    <button class="btn btn-primary btn-sm" onclick="PWA.install()">Install</button>
+    <button class="btn btn-secondary btn-sm" onclick="PWA.dismissBanner()">Nanti</button>
+  </div>
+</div>
+
+<!-- =========================================================
+     LOGIN SCREEN
+     ========================================================= -->
+<div id="login-screen">
+  <div class="login-bg"></div>
+  <div class="login-dots"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">📚</div>
+      <h1>VocabMaster<span>English Vocabulary — Offline</span></h1>
+    </div>
+    <p class="login-title">Selamat Datang! 👋</p>
+    <p class="login-sub">Masuk untuk melanjutkan perjalanan belajar kosakata Anda</p>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="admin123@gmail.com" autocomplete="email">
+      <div class="form-error" id="email-error">Format email tidak valid.</div>
+    </div>
+    <div class="form-group">
+      <label>Kata Sandi</label>
+      <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+      <div class="form-error" id="pass-error">Email atau kata sandi salah.</div>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="Auth.login()" style="margin-top:8px;padding:13px;">
+      Masuk →
+    </button>
+    <div class="login-hint" style="margin-top:12px;">
+      💡 <strong>Akun Demo:</strong> admin123@gmail.com / admin123
+    </div>
+    <div class="offline-badge">✅ Sepenuhnya Offline — Tidak memerlukan internet</div>
+  </div>
+</div>
+
+<!-- =========================================================
+     APP SHELL
+     ========================================================= -->
+<div id="app-shell">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">📚</div>
+      <div class="sidebar-logo-text">VocabMaster<span>Offline App</span></div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')"><span class="nav-icon">🏠</span>Dasbor</div>
+      <div class="nav-item" data-page="collection" onclick="navigate('collection')"><span class="nav-icon">📖</span>Koleksi Kata<span class="nav-badge" id="collection-badge">0</span></div>
+      <div class="nav-item" data-page="flashcard" onclick="navigate('flashcard')"><span class="nav-icon">🃏</span>Flashcard</div>
+      <div class="nav-item" data-page="quiz" onclick="navigate('quiz')"><span class="nav-icon">❓</span>Kuis Harian</div>
+      <div class="nav-item" data-page="matching" onclick="navigate('matching')"><span class="nav-icon">🎯</span>Menjodohkan</div>
+      <div class="nav-item" data-page="progress" onclick="navigate('progress')"><span class="nav-icon">📊</span>Kemajuan</div>
+      <div class="nav-item" data-page="settings" onclick="navigate('settings')"><span class="nav-icon">⚙️</span>Pengaturan</div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="sidebar-avatar">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="sidebar-name">Admin</div>
+          <div class="sidebar-user-email" id="sidebar-email">admin123@gmail.com</div>
+        </div>
+      </div>
+      <div class="sidebar-version" id="sw-status">⚡ Offline Ready</div>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="topbar">
+      <button class="hamburger" onclick="toggleSidebar(true)" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-title" id="topbar-title">Dasbor</div>
+      <div class="topbar-actions">
+        <div class="offline-indicator" id="offline-indicator"></div>
+        <div class="theme-toggle" onclick="toggleTheme()" title="Toggle tema">🌙</div>
+        <button class="btn btn-primary btn-sm" onclick="openAddWord()">+ Tambah</button>
+      </div>
+    </div>
+    <div class="page-content" id="page-content"></div>
+  </div>
+
+  <button class="fab" onclick="openAddWord()" title="Tambah kata baru" id="fab">+</button>
+</div>
+
+<!-- ADD WORD MODAL -->
+<div class="modal-overlay" id="add-word-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="add-word-modal-title">✏️ Tambah Kata Baru</div>
+      <button class="modal-close" onclick="closeAddWord()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Kata Bahasa Inggris *</label>
+        <div style="display:flex;gap:7px;">
+          <input type="text" id="word-input" placeholder="mis. serendipity" style="flex:1;">
+          <button class="btn btn-secondary btn-sm" onclick="fetchDefinition()" id="fetch-btn">🔍 Cari</button>
+        </div>
+        <div class="form-error" id="word-error">Kata tidak valid (huruf, tanda hubung, apostrof saja).</div>
+      </div>
+      <div class="api-result" id="api-result">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px;">
+          <div class="api-result-word" id="api-word"></div>
+          <div class="api-result-phonetic" id="api-phonetic"></div>
+        </div>
+        <div class="api-result-defs" id="api-defs"></div>
+        <button class="btn btn-secondary btn-sm" style="margin-top:9px;" onclick="applyApiResult()">✓ Gunakan Ini</button>
+        <div class="offline-api-note" id="api-offline-note" style="display:none;">
+          ⚠️ Anda sedang offline. Pencarian kamus memerlukan koneksi internet.
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Jenis Kata *</label>
+          <select id="pos-input">
+            <option value="noun">Noun (Kata Benda)</option>
+            <option value="verb">Verb (Kata Kerja)</option>
+            <option value="adjective">Adjective (Kata Sifat)</option>
+            <option value="adverb">Adverb (Kata Keterangan)</option>
+            <option value="phrase">Phrase (Frasa)</option>
+            <option value="idiom">Idiom</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fonetik (opsional)</label>
+          <input type="text" id="phonetic-input" placeholder="/ˌserənˈdɪpɪti/">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Definisi Bahasa Indonesia *</label>
+        <textarea id="def-input" placeholder="Tuliskan arti kata ini..."></textarea>
+        <div class="form-error" id="def-error">Definisi tidak boleh kosong.</div>
+      </div>
+      <div class="form-group">
+        <label>Contoh Kalimat (opsional)</label>
+        <textarea id="example-input" placeholder="Contoh kalimat dalam Bahasa Inggris..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Catatan / Mnemonik (opsional)</label>
+        <input type="text" id="note-input" placeholder="Tips untuk mengingat kata ini...">
+      </div>
+      <div style="display:flex;gap:9px;margin-top:8px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="saveWord()">💾 Simpan</button>
+        <button class="btn btn-secondary" onclick="closeAddWord()">Batal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WORD DETAIL MODAL -->
+<div class="modal-overlay" id="word-detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Detail Kata</div>
+      <button class="modal-close" onclick="closeWordDetail()">✕</button>
+    </div>
+    <div class="modal-body" id="word-detail-body"></div>
+  </div>
+</div>
+
+<!-- ONBOARDING -->
+<div class="onboarding-overlay" id="onboarding">
+  <div class="onboarding-card">
+    <div class="onboarding-step-dots" id="ob-dots"></div>
+    <div id="ob-content"></div>
+    <div class="onboarding-nav">
+      <button class="btn btn-secondary" onclick="obPrev()" id="ob-prev-btn" style="flex:1;">← Kembali</button>
+      <button class="btn btn-primary" onclick="obNext()" id="ob-next-btn" style="flex:1;">Lanjut →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   SERVICE WORKER — Registers inline SW via Blob URL
+   Caches the app shell for full offline support
+   ========================================================= */
+const PWA = {
+  _deferredPrompt: null,
+
+  register() {
+    if (!('serviceWorker' in navigator)) { console.log('SW not supported'); return; }
+
+    // Inline Service Worker as a Blob
+    const swCode = `
+const CACHE = 'vocabmaster-v1';
+const ASSETS = [self.location.href];
+
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', e => {
+  // Network first for API calls, cache first for app
+  if (e.request.url.includes('dictionaryapi.dev')) {
+    e.respondWith(
+      fetch(e.request).catch(() =>
+        new Response(JSON.stringify([]), {headers:{'Content-Type':'application/json'}})
+      )
+    );
+    return;
+  }
+  e.respondWith(
+    caches.match(e.request).then(cached => {
+      if (cached) return cached;
+      return fetch(e.request).then(response => {
+        if (!response || response.status !== 200) return response;
+        const clone = response.clone();
+        caches.open(CACHE).then(c => c.put(e.request, clone));
+        return response;
+      }).catch(() => caches.match('/'));
+    })
+  );
+});
+    `;
+
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    const swUrl = URL.createObjectURL(blob);
+
+    navigator.serviceWorker.register(swUrl, { scope: '/' })
+      .then(reg => {
+        console.log('SW registered');
+        document.getElementById('sw-status').textContent = '✅ Offline Ready';
+        document.getElementById('sw-status').style.color = 'var(--easy)';
+        reg.update();
+      })
+      .catch(err => {
+        console.warn('SW reg failed (normal for file:// or sandboxed):', err.message);
+        document.getElementById('sw-status').textContent = '⚡ Offline Mode';
+      });
+  },
+
+  initInstallPrompt() {
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      this._deferredPrompt = e;
+      if (!Storage.gGet('install-dismissed')) {
+        setTimeout(() => document.getElementById('install-banner').classList.add('show'), 3000);
+      }
+    });
+    window.addEventListener('appinstalled', () => {
+      this.dismissBanner();
+      Toast.show('VocabMaster berhasil dipasang! 🎉', 'success');
+    });
+  },
+
+  install() {
+    if (!this._deferredPrompt) {
+      Toast.show('Browser tidak mendukung instalasi otomatis. Gunakan menu browser → "Add to Home Screen"', 'info');
+      return;
+    }
+    this._deferredPrompt.prompt();
+    this._deferredPrompt.userChoice.then(() => {
+      this._deferredPrompt = null;
+      this.dismissBanner();
+    });
+  },
+
+  dismissBanner() {
+    document.getElementById('install-banner').classList.remove('show');
+    Storage.gSet('install-dismissed', true);
+  }
+};
+
+/* =========================================================
+   STORAGE
+   ========================================================= */
+const Storage = {
+  _key(k) { return `vm_${Auth._user||'_'}_${k}`; },
+  get(k, def=null) { try { const v=localStorage.getItem(this._key(k)); return v!==null?JSON.parse(v):def; } catch { return def; } },
+  set(k, v) { try { localStorage.setItem(this._key(k), JSON.stringify(v)); } catch(e) { console.warn('Storage full?', e); } },
+  remove(k) { localStorage.removeItem(this._key(k)); },
+  gGet(k, def=null) { try { const v=localStorage.getItem(`vm_${k}`); return v!==null?JSON.parse(v):def; } catch { return def; } },
+  gSet(k, v) { localStorage.setItem(`vm_${k}`, JSON.stringify(v)); },
+};
+
+/* =========================================================
+   AUTH
+   ========================================================= */
+const Auth = {
+  _user: null,
+  _accounts: { 'admin123@gmail.com': btoa('admin123@gmail.com:admin123') },
+
+  login() {
+    const email = document.getElementById('login-email').value.trim();
+    const pass = document.getElementById('login-password').value;
+    let valid = true;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      document.getElementById('email-error').classList.add('show'); valid = false;
+    } else document.getElementById('email-error').classList.remove('show');
+    if (!this._accounts[email] || this._accounts[email] !== btoa(`${email}:${pass}`)) {
+      document.getElementById('pass-error').classList.add('show'); valid = false;
+    } else document.getElementById('pass-error').classList.remove('show');
+    if (!valid) return;
+    this._user = email;
+    localStorage.setItem('vm_session', btoa(email));
+    this._start(email);
+  },
+
+  checkSession() {
+    const s = localStorage.getItem('vm_session');
+    if (!s) return false;
+    try { const e = atob(s); if (this._accounts[e]) { this._user = e; return true; } } catch {}
+    return false;
+  },
+
+  logout() {
+    localStorage.removeItem('vm_session');
+    this._user = null;
+    document.getElementById('app-shell').classList.remove('active');
+    document.getElementById('login-screen').style.display = 'flex';
+    Toast.show('Berhasil keluar. Sampai jumpa! 👋', 'info');
+  },
+
+  _start(email) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-shell').classList.add('active');
+    const name = email.split('@')[0];
+    document.getElementById('sidebar-name').textContent = name;
+    document.getElementById('sidebar-email').textContent = email;
+    document.getElementById('sidebar-avatar').textContent = name[0].toUpperCase();
+    App.init();
+  }
+};
+
+/* =========================================================
+   UTILS
+   ========================================================= */
+const Utils = {
+  uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2); },
+  dateKey(d=new Date()) { return d.toISOString().split('T')[0]; },
+  formatDate(ts) { return new Date(ts).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}); },
+  shuffle(arr) { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; },
+  esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); },
+};
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+const Toast = {
+  show(msg, type='success', icon=null) {
+    const icons = {success:'✅',error:'❌',info:'ℹ️'};
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.innerHTML = `<span>${icon||icons[type]}</span>${Utils.esc(msg)}`;
+    document.getElementById('toast-container').appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+};
+
+/* =========================================================
+   SPACED REPETITION SM-2
+   ========================================================= */
+const SR = {
+  update(word, quality) {
+    let sr = word.sr || {interval:1,repetitions:0,efactor:2.5,nextDate:null};
+    const q = quality===2?5:quality===1?3:1;
+    if (q>=3) {
+      if (sr.repetitions===0) sr.interval=1;
+      else if (sr.repetitions===1) sr.interval=6;
+      else sr.interval=Math.round(sr.interval*sr.efactor);
+      sr.repetitions++;
+    } else { sr.repetitions=0; sr.interval=1; }
+    sr.efactor=Math.max(1.3, sr.efactor+(0.1-(5-q)*(0.08+(5-q)*0.02)));
+    const next=new Date(); next.setDate(next.getDate()+sr.interval);
+    sr.nextDate=Utils.dateKey(next); sr.lastReviewed=Utils.dateKey();
+    return sr;
+  },
+  isDue(w) { return !w.sr||!w.sr.nextDate||w.sr.nextDate<=Utils.dateKey(); }
+};
+
+/* =========================================================
+   WORDS DATA LAYER
+   ========================================================= */
+const Words = {
+  _words: [],
+
+  load() {
+    this._words = Storage.get('words', []);
+    if (!this._words.length) this._seed();
+    this._badge();
+    return this._words;
+  },
+
+  _seed() {
+    this._words = [
+      {id:Utils.uid(),word:'serendipity',pos:'noun',phonetic:'/ˌserənˈdɪpɪti/',definition:'Keberuntungan menemukan hal-hal baik secara tidak sengaja; kejadian menyenangkan yang tak terduga',example:'Finding that old bookshop was pure serendipity.',note:'Se-ren-dip-ity — "serindah" di awal',addedAt:Date.now()-86400000*5,timesShown:8,correct:6,wrong:2,sr:{interval:4,repetitions:2,efactor:2.5,nextDate:Utils.dateKey()}},
+      {id:Utils.uid(),word:'eloquent',pos:'adjective',phonetic:'/ˈeləkwənt/',definition:'Fasih berbicara; mampu mengungkapkan gagasan dengan indah dan meyakinkan',example:'She gave an eloquent speech that moved the entire audience.',note:'El-o-quent — kamu yang fasih',addedAt:Date.now()-86400000*4,timesShown:6,correct:5,wrong:1,sr:{interval:6,repetitions:2,efactor:2.6,nextDate:Utils.dateKey(new Date(Date.now()+86400000*2))}},
+      {id:Utils.uid(),word:'persevere',pos:'verb',phonetic:'/ˌpɜːrsɪˈvɪər/',definition:'Bertekun; terus berusaha meskipun menghadapi kesulitan',example:'Despite failing three times, he continued to persevere.',note:'Per-se-vere = terus bertahan',addedAt:Date.now()-86400000*3,timesShown:4,correct:3,wrong:1,sr:{interval:3,repetitions:1,efactor:2.4,nextDate:Utils.dateKey()}},
+      {id:Utils.uid(),word:'meticulously',pos:'adverb',phonetic:'/məˈtɪkjʊləsli/',definition:'Dengan sangat teliti dan hati-hati; memperhatikan setiap detail kecil',example:'The chef meticulously arranged each dish before serving.',note:'Me-tic-u-lous-ly — me-tik satu per satu',addedAt:Date.now()-86400000*2,timesShown:3,correct:2,wrong:1,sr:{interval:1,repetitions:0,efactor:2.5,nextDate:Utils.dateKey()}},
+      {id:Utils.uid(),word:'break the ice',pos:'idiom',phonetic:'',definition:'Memecah kecanggungan di awal pertemuan; membuat suasana lebih santai',example:'He told a joke to break the ice at the meeting.',note:'Es = kaku → mencairkan = buka percakapan',addedAt:Date.now()-86400000*1,timesShown:2,correct:2,wrong:0,sr:{interval:7,repetitions:2,efactor:2.7,nextDate:Utils.dateKey(new Date(Date.now()+86400000*5))}},
+      {id:Utils.uid(),word:'ephemeral',pos:'adjective',phonetic:'/ɪˈfemərəl/',definition:'Sementara; hanya berlangsung dalam waktu yang sangat singkat',example:'The beauty of cherry blossoms is ephemeral.',note:'E-phe-me-ral — frame cepat berlalu',addedAt:Date.now()-86400000*1,timesShown:1,correct:1,wrong:0,sr:null},
+      {id:Utils.uid(),word:'resilient',pos:'adjective',phonetic:'/rɪˈzɪliənt/',definition:'Tangguh; mampu pulih dengan cepat dari kesulitan atau tekanan',example:'She is incredibly resilient and never gives up easily.',note:'Re-sil-ient — kembali seperti karet',addedAt:Date.now()-86400000*0.5,timesShown:0,correct:0,wrong:0,sr:null},
+    ];
+    this.save();
+  },
+
+  save() { Storage.set('words', this._words); this._badge(); },
+  _badge() { const b=document.getElementById('collection-badge'); if(b) b.textContent=this._words.length; },
+  add(d) { const w={id:Utils.uid(),...d,addedAt:Date.now(),timesShown:0,correct:0,wrong:0,sr:null}; this._words.unshift(w); this.save(); const da=Storage.get('daily_added',{}); const t=Utils.dateKey(); da[t]=(da[t]||0)+1; Storage.set('daily_added',da); return w; },
+  getAll() { return this._words; },
+  getById(id) { return this._words.find(w=>w.id===id); },
+  update(id, d) { const i=this._words.findIndex(w=>w.id===id); if(i>=0){this._words[i]={...this._words[i],...d};this.save();} },
+  delete(id) { this._words=this._words.filter(w=>w.id!==id); this.save(); Toast.show('Kata dihapus','info'); },
+  getDue() { return this._words.filter(w=>SR.isDue(w)); },
+  getByPos(pos) { return pos==='all'?this._words:this._words.filter(w=>w.pos===pos); },
+  search(q) { const lq=q.toLowerCase(); return this._words.filter(w=>w.word.toLowerCase().includes(lq)||w.definition.toLowerCase().includes(lq)); },
+  random() { return this._words.length?this._words[Math.floor(Math.random()*this._words.length)]:null; },
+
+  getStats() {
+    const total=this._words.length;
+    const due=this.getDue().length;
+    const da=Storage.get('daily_added',{});
+    const addedToday=da[Utils.dateKey()]||0;
+    const mastered=this._words.filter(w=>w.sr&&w.sr.repetitions>=2&&w.sr.efactor>=2.5).length;
+    const streak=this._getStreak();
+    return {total,due,addedToday,mastered,streak};
+  },
+
+  _getStreak() {
+    const s=Storage.get('streak',{count:0,lastDate:null});
+    const today=Utils.dateKey();
+    const yesterday=Utils.dateKey(new Date(Date.now()-86400000));
+    const da=Storage.get('daily_added',{});
+    if (da[today]) {
+      if(s.lastDate===today) return s.count;
+      s.count = s.lastDate===yesterday ? s.count+1 : 1;
+      s.lastDate=today; Storage.set('streak',s);
+    }
+    return s.count;
+  }
+};
+
+/* =========================================================
+   DICTIONARY API (with offline detection)
+   ========================================================= */
+const DictAPI = {
+  _cache: {},
+  async fetch(word) {
+    if (!navigator.onLine) { Toast.show('Anda offline. Pencarian kamus tidak tersedia.','info','📡'); return null; }
+    if (this._cache[word]) return this._cache[word];
+    try {
+      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const entry=data[0];
+      const phonetic=entry.phonetic||entry.phonetics?.find(p=>p.text)?.text||'';
+      const meanings=(entry.meanings||[]).slice(0,2).map(m=>({pos:m.partOfSpeech,def:m.definitions?.[0]?.definition||'',example:m.definitions?.[0]?.example||''}));
+      const result={word:entry.word,phonetic,meanings};
+      this._cache[word]=result;
+      return result;
+    } catch { return null; }
+  }
+};
+
+/* =========================================================
+   SENTENCE GENERATOR (100% Offline — Template Based)
+   ========================================================= */
+const SentenceGen = {
+  templates: {
+    noun: [
+      {en:'The {word} plays a crucial role in everyday life.',id:'{word} memainkan peran penting dalam kehidupan sehari-hari.'},
+      {en:'Understanding {word} can help you become more effective.',id:'Memahami {word} dapat membantu Anda menjadi lebih efektif.'},
+      {en:'The {word} was the most memorable part of the entire experience.',id:'{word} adalah bagian paling berkesan dari seluruh pengalaman itu.'},
+      {en:'Many experts have studied the concept of {word} for decades.',id:'Banyak ahli telah mempelajari konsep {word} selama beberapa dekade.'},
+    ],
+    verb: [
+      {en:'She decided to {word} every morning to build a better habit.',id:'Dia memutuskan untuk {word} setiap pagi demi kebiasaan yang lebih baik.'},
+      {en:'It takes courage to {word} when things get difficult.',id:'Diperlukan keberanian untuk {word} ketika hal-hal menjadi sulit.'},
+      {en:'We must {word} together if we want to achieve our goals.',id:'Kita harus {word} bersama jika ingin mencapai tujuan kita.'},
+      {en:'Learning to {word} effectively is a valuable life skill.',id:'Belajar untuk {word} secara efektif adalah keterampilan hidup yang berharga.'},
+    ],
+    adjective: [
+      {en:'Her {word} approach to problem-solving impressed everyone.',id:'Pendekatan {word}-nya dalam memecahkan masalah mengesankan semua orang.'},
+      {en:'Being {word} in your communication leads to better relationships.',id:'Bersikap {word} dalam komunikasi mengarah pada hubungan yang lebih baik.'},
+      {en:'His {word} response earned him great respect from his colleagues.',id:'Respons {word}-nya mendapatkan rasa hormat yang besar dari rekan-rekannya.'},
+      {en:'The presentation was surprisingly {word} and well-structured.',id:'Presentasi itu sangat {word} dan terstruktur dengan baik.'},
+    ],
+    adverb: [
+      {en:'She {word} completed every task assigned to her.',id:'Dia {word} menyelesaikan setiap tugas yang diberikan kepadanya.'},
+      {en:'He {word} reviewed each detail before submitting the report.',id:'Dia {word} meninjau setiap detail sebelum menyerahkan laporan.'},
+      {en:'The team {word} planned their strategy for the upcoming challenge.',id:'Tim itu {word} merencanakan strategi untuk tantangan yang akan datang.'},
+    ],
+    phrase: [
+      {en:'In today\'s meeting, they used the phrase "{word}" to describe the situation.',id:'Dalam rapat hari ini, mereka menggunakan frasa "{word}" untuk situasi tersebut.'},
+      {en:'When she said "{word}", everyone immediately understood what she meant.',id:'Ketika dia berkata "{word}", semua orang langsung mengerti maksudnya.'},
+      {en:'"{word}" is commonly used in professional settings to express this idea.',id:'"{word}" biasa digunakan dalam lingkungan profesional untuk mengungkapkan ide ini.'},
+    ],
+    idiom: [
+      {en:'He used the idiom "{word}" to lighten the mood during the tense discussion.',id:'Dia menggunakan idiom "{word}" untuk mencairkan suasana selama diskusi yang tegang.'},
+      {en:'Understanding idioms like "{word}" is essential for natural English communication.',id:'Memahami idiom seperti "{word}" sangat penting untuk komunikasi Bahasa Inggris yang alami.'},
+      {en:'She finally said "{word}", and the whole room immediately relaxed.',id:'Dia akhirnya berkata "{word}", dan seluruh ruangan langsung mencair.'},
+    ],
+  },
+  generate(word, pos) {
+    const t=this.templates[pos]||this.templates.noun;
+    return Utils.shuffle(t).slice(0,3).map(s=>({
+      en: s.en.replace(/{word}/g, word.word),
+      id: s.id.replace(/{word}/g, word.word),
+    }));
+  }
+};
+
+/* =========================================================
+   SPEECH (Web Speech API — works offline!)
+   ========================================================= */
+const Speech = {
+  speak(text, accent) {
+    if (!window.speechSynthesis) { Toast.show('Browser tidak mendukung Text-to-Speech','error'); return; }
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=accent==='uk'?'en-GB':'en-US'; u.rate=0.9;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }
+};
+
+/* =========================================================
+   CONFETTI
+   ========================================================= */
+const Confetti = {
+  fire() {
+    const colors=['#FF5F2E','#FFB800','#00C896','#5B8FFF','#C45BFF'];
+    const c=document.getElementById('confetti-container');
+    for(let i=0;i<55;i++) {
+      const p=document.createElement('div');
+      p.className='confetti-piece';
+      p.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*.4}s;`;
+      c.appendChild(p); setTimeout(()=>p.remove(),4000);
+    }
+  }
+};
+
+/* =========================================================
+   CANVAS CHARTS — Pure JS, No External Library
+   Fully offline chart rendering using HTML5 Canvas
+   ========================================================= */
+const Charts = {
+  _dpr() { return window.devicePixelRatio||1; },
+  _setup(canvas) {
+    const dpr=this._dpr();
+    const rect=canvas.getBoundingClientRect();
+    const w=rect.width||canvas.offsetWidth||400;
+    const h=parseInt(canvas.getAttribute('height'))||200;
+    canvas.width=w*dpr; canvas.height=h*dpr;
+    canvas.style.width=w+'px'; canvas.style.height=h+'px';
+    const ctx=canvas.getContext('2d');
+    ctx.scale(dpr,dpr);
+    return {ctx,w,h};
+  },
+
+  bar(canvas, labels, data, color='#FF5F2E') {
+    if (!canvas) return;
+    const {ctx,w,h}=this._setup(canvas);
+    const isDark=document.documentElement.dataset.theme==='dark';
+    const textC=isDark?'#6A6050':'#A89E90';
+    const gridC=isDark?'rgba(255,255,255,.07)':'rgba(0,0,0,.06)';
+    const maxV=Math.max(...data,1);
+    const pad={top:16,right:12,bottom:36,left:32};
+    const cW=w-pad.left-pad.right;
+    const cH=h-pad.top-pad.bottom;
+    const barW=Math.max(6,(cW/labels.length)-10);
+
+    ctx.clearRect(0,0,w,h);
+
+    // Grid
+    ctx.strokeStyle=gridC; ctx.lineWidth=1;
+    for(let i=0;i<=4;i++) {
+      const y=pad.top+cH*(1-i/4);
+      ctx.beginPath(); ctx.moveTo(pad.left,y); ctx.lineTo(w-pad.right,y); ctx.stroke();
+      ctx.fillStyle=textC; ctx.font='10px system-ui'; ctx.textAlign='right';
+      ctx.fillText(Math.round(maxV*i/4),pad.left-4,y+3);
+    }
+
+    // Bars
+    labels.forEach((lbl,i) => {
+      const bh=Math.max(2,(data[i]/maxV)*cH);
+      const x=pad.left+(i*(cW/labels.length))+(cW/labels.length-barW)/2;
+      const y=pad.top+cH-bh;
+      const grad=ctx.createLinearGradient(0,y,0,y+bh);
+      grad.addColorStop(0,color); grad.addColorStop(1,color+'80');
+      ctx.fillStyle=grad;
+      const r=4; ctx.beginPath();
+      ctx.moveTo(x+r,y); ctx.lineTo(x+barW-r,y);
+      ctx.arcTo(x+barW,y,x+barW,y+r,r);
+      ctx.lineTo(x+barW,y+bh); ctx.lineTo(x,y+bh);
+      ctx.arcTo(x,y,x+r,y,r); ctx.closePath(); ctx.fill();
+
+      // Label
+      ctx.fillStyle=textC; ctx.font='9px system-ui'; ctx.textAlign='center';
+      ctx.fillText(lbl,x+barW/2,h-pad.bottom+14);
+
+      // Value
+      if(data[i]>0) {
+        ctx.fillStyle=color; ctx.font='bold 10px system-ui';
+        ctx.fillText(data[i],x+barW/2,y-4);
+      }
+    });
+  },
+
+  donut(canvas, labels, data, colors) {
+    if (!canvas) return;
+    const {ctx,w,h}=this._setup(canvas);
+    const isDark=document.documentElement.dataset.theme==='dark';
+    const textC=isDark?'#9A8E7A':'#7A6E60';
+    const total=data.reduce((a,b)=>a+b,0)||1;
+    const cx=w/2, cy=h/2-16, r=Math.min(cx,cy)-16, inner=r*0.55;
+    let angle=-Math.PI/2;
+    ctx.clearRect(0,0,w,h);
+
+    data.forEach((v,i) => {
+      const slice=(v/total)*Math.PI*2;
+      ctx.beginPath(); ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,r,angle,angle+slice);
+      ctx.closePath(); ctx.fillStyle=colors[i]||'#888'; ctx.fill();
+      ctx.strokeStyle=isDark?'#141210':'#FFFDF8'; ctx.lineWidth=2; ctx.stroke();
+      angle+=slice;
+    });
+
+    // Hole
+    ctx.beginPath(); ctx.arc(cx,cy,inner,0,Math.PI*2);
+    ctx.fillStyle=isDark?'#201D18':'#FFFDF8'; ctx.fill();
+
+    // Center text
+    ctx.fillStyle=isDark?'#F5F0E8':'#1A1510';
+    ctx.font=`bold 18px system-ui`; ctx.textAlign='center';
+    ctx.fillText(total,cx,cy+4);
+    ctx.font=`10px system-ui`; ctx.fillStyle=textC;
+    ctx.fillText('kata',cx,cy+18);
+
+    // Legend below
+    const legY=cy+r+18, legX=w/2-(labels.length*70)/2;
+    labels.forEach((lbl,i)=>{
+      const lx=legX+(i*70);
+      ctx.fillStyle=colors[i]||'#888';
+      ctx.fillRect(lx,legY,10,10);
+      ctx.fillStyle=textC; ctx.font='10px system-ui'; ctx.textAlign='left';
+      ctx.fillText(lbl.slice(0,8),lx+13,legY+9);
+    });
+  },
+
+  line(canvas, labels, datasets) {
+    if (!canvas) return;
+    const {ctx,w,h}=this._setup(canvas);
+    const isDark=document.documentElement.dataset.theme==='dark';
+    const textC=isDark?'#6A6050':'#A89E90';
+    const gridC=isDark?'rgba(255,255,255,.07)':'rgba(0,0,0,.06)';
+    const pad={top:16,right:16,bottom:36,left:32};
+    const cW=w-pad.left-pad.right;
+    const cH=h-pad.top-pad.bottom;
+    const allVals=datasets.flatMap(d=>d.data);
+    const maxV=Math.max(...allVals,1);
+
+    ctx.clearRect(0,0,w,h);
+
+    // Grid
+    ctx.strokeStyle=gridC; ctx.lineWidth=1;
+    for(let i=0;i<=4;i++){
+      const y=pad.top+cH*(1-i/4);
+      ctx.beginPath(); ctx.moveTo(pad.left,y); ctx.lineTo(w-pad.right,y); ctx.stroke();
+      ctx.fillStyle=textC; ctx.font='10px system-ui'; ctx.textAlign='right';
+      ctx.fillText(Math.round(maxV*i/4),pad.left-4,y+3);
+    }
+
+    // X Labels
+    labels.forEach((lbl,i)=>{
+      const x=pad.left+(i/(labels.length-1))*cW;
+      ctx.fillStyle=textC; ctx.font='9px system-ui'; ctx.textAlign='center';
+      ctx.fillText(lbl,x,h-pad.bottom+14);
+    });
+
+    datasets.forEach(ds=>{
+      const pts=ds.data.map((v,i)=>({
+        x:pad.left+(i/(labels.length-1||1))*cW,
+        y:pad.top+cH*(1-v/maxV)
+      }));
+
+      // Fill area
+      ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+      pts.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));
+      ctx.lineTo(pts[pts.length-1].x,pad.top+cH);
+      ctx.lineTo(pts[0].x,pad.top+cH); ctx.closePath();
+      ctx.fillStyle=ds.color+'25'; ctx.fill();
+
+      // Line
+      ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+      pts.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));
+      ctx.strokeStyle=ds.color; ctx.lineWidth=2.5;
+      ctx.lineJoin='round'; ctx.stroke();
+
+      // Dots
+      pts.forEach(p=>{
+        ctx.beginPath(); ctx.arc(p.x,p.y,4,0,Math.PI*2);
+        ctx.fillStyle=ds.color; ctx.fill();
+        ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(p.x,p.y,2,0,Math.PI*2); ctx.fill();
+      });
+    });
+  }
+};
+
+/* =========================================================
+   ROUTER
+   ========================================================= */
+const Router = { _current: 'dashboard' };
+
+function navigate(page) {
+  Router._current = page;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===page));
+  const titles = {dashboard:'🏠 Dasbor',collection:'📖 Koleksi Kata',flashcard:'🃏 Flashcard',quiz:'❓ Kuis Harian',matching:'🎯 Menjodohkan',progress:'📊 Kemajuan',settings:'⚙️ Pengaturan'};
+  document.getElementById('topbar-title').textContent = titles[page]||page;
+  Pages.render(page);
+  toggleSidebar(false);
+  window.scrollTo(0,0);
+}
+
+/* =========================================================
+   PAGES
+   ========================================================= */
+const Pages = {
+  render(page) {
+    const el=document.getElementById('page-content');
+    const map={dashboard:'dashboard',collection:'collection',flashcard:'flashcard',quiz:'quiz',matching:'matching',progress:'progress',settings:'settings'};
+    if(map[page]) el.innerHTML=this[map[page]]();
+    else el.innerHTML='<p>Halaman tidak ditemukan.</p>';
+    if(page==='progress') this._renderCharts();
+    if(page==='quiz') Quiz.init();
+    if(page==='matching') MatchGame.init();
+    if(page==='flashcard') Flashcard.init();
+  },
+
+  dashboard() {
+    const stats=Words.getStats();
+    const prefs=Storage.get('prefs',{dailyGoal:5});
+    const goal=prefs.dailyGoal;
+    const pct=Math.min(100,Math.round((stats.addedToday/goal)*100));
+    const wotd=Words.random();
+    const recent=Words.getAll().slice(0,8);
+    const PL={noun:'Noun',verb:'Verb',adjective:'Adj',adverb:'Adv',phrase:'Phrase',idiom:'Idiom'};
+    const accent=(prefs.accent)||'us';
+
+    return `
+      <div class="dash-greeting">
+        <h2>Halo, ${Utils.esc(Auth._user.split('@')[0])}! 👋</h2>
+        <p>Konsistensi adalah kunci — terus semangat belajar setiap hari!</p>
+      </div>
+      ${stats.streak>0?`<div class="streak-display"><span class="streak-fire">🔥</span>${stats.streak} hari berturut-turut belajar!</div>`:''}
+      <div class="stats-grid">
+        <div class="stat-card" style="--stat-c:var(--accent4)"><div class="stat-icon">📚</div><div class="stat-value">${stats.total}</div><div class="stat-label">Total Kata</div></div>
+        <div class="stat-card" style="--stat-c:var(--easy)"><div class="stat-icon">✅</div><div class="stat-value">${stats.mastered}</div><div class="stat-label">Dikuasai</div></div>
+        <div class="stat-card" style="--stat-c:var(--accent)"><div class="stat-icon">🔄</div><div class="stat-value">${stats.due}</div><div class="stat-label">Perlu Ditinjau</div></div>
+        <div class="stat-card" style="--stat-c:var(--accent2)"><div class="stat-icon">⭐</div><div class="stat-value">${stats.addedToday}</div><div class="stat-label">Hari Ini</div></div>
+      </div>
+      <div class="goal-card">
+        <div class="goal-header"><div class="goal-label">🎯 Target Harian</div><div class="goal-count">${stats.addedToday} / ${goal} kata</div></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        ${pct>=100?'<p style="font-size:11px;color:var(--easy);margin-top:7px;font-weight:600;">🎉 Target hari ini tercapai! Luar biasa!</p>':''}
+      </div>
+      <div class="dash-grid">
+        <div>
+          ${wotd?`
+          <div class="wotd-card">
+            <div class="wotd-label">📌 Kata Acak Hari Ini</div>
+            <div class="wotd-word">${Utils.esc(wotd.word)}</div>
+            ${wotd.phonetic?`<div class="wotd-phonetic">${Utils.esc(wotd.phonetic)}</div>`:''}
+            <div class="wotd-pos">${PL[wotd.pos]||wotd.pos}</div>
+            <div class="wotd-def">${Utils.esc(wotd.definition)}</div>
+            <div class="wotd-actions">
+              <button class="wotd-btn" onclick="Speech.speak('${Utils.esc(wotd.word)}','${accent}')">🔊 Dengar</button>
+              <button class="wotd-btn" onclick="showWordDetail('${wotd.id}')">📖 Detail</button>
+              <button class="wotd-btn" onclick="generateSentences('${wotd.id}')">✨ Kalimat</button>
+            </div>
+          </div>`:
+          `<div class="goal-card" style="text-align:center;padding:28px;"><div style="font-size:32px;margin-bottom:8px;">📭</div><p style="color:var(--ink3);font-size:13px;">Tambah kata pertama Anda!</p></div>`}
+          <div style="margin-top:18px;">
+            <div class="section-header"><div class="section-title">⚡ Aksi Cepat</div></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px;">
+              <button class="btn btn-primary" onclick="navigate('flashcard')" style="padding:14px;justify-content:flex-start;">🃏 Flashcard</button>
+              <button class="btn btn-secondary" onclick="navigate('quiz')" style="padding:14px;justify-content:flex-start;">❓ Kuis</button>
+              <button class="btn btn-secondary" onclick="navigate('matching')" style="padding:14px;justify-content:flex-start;">🎯 Game</button>
+              <button class="btn btn-secondary" onclick="openAddWord()" style="padding:14px;justify-content:flex-start;">✏️ Tambah</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="section-header"><div class="section-title">🕐 Kata Terbaru</div><div class="section-link" onclick="navigate('collection')">Lihat semua</div></div>
+          ${recent.length?recent.map(w=>`<div class="word-chip" onclick="showWordDetail('${w.id}')"><span class="chip-pos pos-${w.pos}">${PL[w.pos]||w.pos}</span>${Utils.esc(w.word)}</div>`).join(''):'<p style="color:var(--ink4);font-size:12px;">Belum ada kata.</p>'}
+        </div>
+      </div>`;
+  },
+
+  collection() {
+    const words=Words.getAll();
+    const PL={noun:'Noun',verb:'Verb',adjective:'Adj',adverb:'Adv',phrase:'Phrase',idiom:'Idiom'};
+    const accent=(Storage.get('prefs',{})||{}).accent||'us';
+    return `
+      <div class="search-bar">
+        <input type="text" class="search-input" placeholder="🔍 Cari kata..." id="search-input" oninput="filterCollection(this.value)">
+        <button class="btn btn-secondary btn-sm" onclick="exportWords()">📤 Ekspor</button>
+        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('import-input').click()">📥 Impor</button>
+        <input type="file" id="import-input" accept=".json" style="display:none" onchange="importWords(this)">
+      </div>
+      <div class="filter-chips" id="filter-chips">
+        ${['all','noun','verb','adjective','adverb','phrase','idiom'].map(p=>`<div class="filter-chip ${p==='all'?'active':''}" onclick="filterByPos('${p}',this)">${p==='all'?'Semua':PL[p]||p}</div>`).join('')}
+      </div>
+      <div class="word-cards-grid" id="word-cards-grid">${this._cardList(words,PL,accent)}</div>`;
+  },
+
+  _cardList(words, PL, accent) {
+    if(!accent) accent=(Storage.get('prefs',{})||{}).accent||'us';
+    if(!PL) PL={noun:'Noun',verb:'Verb',adjective:'Adj',adverb:'Adv',phrase:'Phrase',idiom:'Idiom'};
+    if(!words.length) return `<div class="empty-state"><div class="empty-state-icon">📭</div><h3>Koleksi Kosong</h3><p>Mulai tambahkan kosakata baru!</p><button class="btn btn-primary" onclick="openAddWord()">+ Tambah Kata Pertama</button></div>`;
+    return words.map(w=>{
+      const pct=w.timesShown>0?Math.round((w.correct/w.timesShown)*100):0;
+      const mc=pct>=80?'var(--easy)':pct>=50?'var(--good)':'var(--hard)';
+      return `<div class="word-card" onclick="showWordDetail('${w.id}')">
+        <div class="word-card-top">
+          <div><div class="word-card-word">${Utils.esc(w.word)}</div>${w.phonetic?`<div class="word-card-phonetic">${Utils.esc(w.phonetic)}</div>`:''}</div>
+          <div class="word-card-actions" onclick="event.stopPropagation()">
+            <button class="btn-icon btn btn-sm" onclick="Speech.speak('${Utils.esc(w.word)}','${accent}')">🔊</button>
+            <button class="btn-icon btn btn-sm" onclick="confirmDelete('${w.id}')">🗑️</button>
+          </div>
+        </div>
+        <span class="chip-pos pos-${w.pos}" style="font-size:9px;padding:2px 8px;border-radius:4px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;display:inline-block;margin-bottom:7px;">${PL[w.pos]||w.pos}</span>
+        <div class="word-card-def">${Utils.esc(w.definition.slice(0,90))}${w.definition.length>90?'…':''}</div>
+        ${w.example?`<div class="word-card-example">"${Utils.esc(w.example.slice(0,70))}${w.example.length>70?'…':''}"</div>`:''}
+        <div class="word-card-footer"><div class="word-card-stats">${w.timesShown}× dilatih · ${pct}% benar</div><div class="mastery-bar"><div class="mastery-fill" style="width:${pct}%;background:${mc};"></div></div></div>
+      </div>`;
+    }).join('');
+  },
+
+  flashcard() { return `<div id="flashcard-root"></div>`; },
+  quiz() { return `<div class="quiz-container" id="quiz-root"><div style="text-align:center;padding:40px"><div class="spinner"></div><p style="margin-top:12px;color:var(--ink3);">Menyiapkan kuis...</p></div></div>`; },
+  matching() { return `<div class="match-container" id="match-root"><div style="text-align:center;padding:40px"><div class="spinner"></div></div></div>`; },
+
+  progress() {
+    const stats=Words.getStats();
+    const words=Words.getAll();
+    const totalR=words.reduce((s,w)=>s+w.timesShown,0);
+    const totalC=words.reduce((s,w)=>s+w.correct,0);
+    const acc=totalR>0?Math.round((totalC/totalR)*100):0;
+    return `
+      <div class="stats-grid" style="margin-bottom:20px;">
+        <div class="stat-card" style="--stat-c:var(--accent4)"><div class="stat-icon">📚</div><div class="stat-value">${stats.total}</div><div class="stat-label">Total Koleksi</div></div>
+        <div class="stat-card" style="--stat-c:var(--easy)"><div class="stat-icon">🎯</div><div class="stat-value">${acc}%</div><div class="stat-label">Akurasi</div></div>
+        <div class="stat-card" style="--stat-c:var(--accent2)"><div class="stat-icon">🔥</div><div class="stat-value">${stats.streak}</div><div class="stat-label">Streak</div></div>
+        <div class="stat-card" style="--stat-c:var(--accent)"><div class="stat-icon">📝</div><div class="stat-value">${totalR}</div><div class="stat-label">Total Latihan</div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">📈 Kata Ditambah — 7 Hari Terakhir</div>
+        <canvas class="vm-chart" id="chart-weekly" height="180"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">🎯 Akurasi Latihan — 7 Hari</div>
+        <canvas class="vm-chart" id="chart-acc" height="180"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">📊 Distribusi Jenis Kata</div>
+        <canvas class="vm-chart" id="chart-pos" height="210"></canvas>
+      </div>`;
+  },
+
+  _renderCharts() {
+    const words=Words.getAll();
+    const isDark=document.documentElement.dataset.theme==='dark';
+
+    // Weekly adds
+    const weekL=[], weekD=[], accD=[];
+    const da=Storage.get('daily_added',{});
+    for(let i=6;i>=0;i--){
+      const d=new Date(); d.setDate(d.getDate()-i);
+      const key=Utils.dateKey(d);
+      weekL.push(d.toLocaleDateString('id-ID',{weekday:'short'}));
+      weekD.push(da[key]||0);
+      // Mock accuracy data based on existing correct/wrong or random for demo
+      const dayWords=words.filter(w=>{const dd=new Date(w.addedAt);dd.setHours(0,0,0,0);d.setHours(0,0,0,0);return Math.abs(dd-d)<86400000;});
+      const tot=dayWords.reduce((s,w)=>s+w.timesShown,0);
+      const cor=dayWords.reduce((s,w)=>s+w.correct,0);
+      accD.push(tot>0?Math.round((cor/tot)*100):0);
+    }
+
+    setTimeout(()=>{
+      Charts.bar(document.getElementById('chart-weekly'), weekL, weekD, '#FF5F2E');
+      Charts.line(document.getElementById('chart-acc'), weekL, [{data:accD,color:'#5B8FFF',label:'Akurasi %'}]);
+
+      const posCount={};
+      words.forEach(w=>posCount[w.pos]=(posCount[w.pos]||0)+1);
+      const pL=Object.keys(posCount);
+      const pD=pL.map(p=>posCount[p]);
+      const pC={noun:'#5B8FFF',verb:'#FF5F2E',adjective:'#C45BFF',adverb:'#00C896',phrase:'#FFB800',idiom:'#FF7A5E'};
+      Charts.donut(document.getElementById('chart-pos'), pL.map(p=>p.charAt(0).toUpperCase()+p.slice(1)), pD, pL.map(p=>pC[p]||'#888'));
+    }, 50);
+  },
+
+  settings() {
+    const prefs=Storage.get('prefs',{dailyGoal:5,accent:'us',darkMode:false});
+    const isDark=document.documentElement.dataset.theme==='dark';
+    return `
+      <div class="settings-section">
+        <div class="settings-section-header">🎯 Target Belajar</div>
+        <div class="settings-item">
+          <div class="settings-item-info"><div class="settings-item-label">Target Kata Per Hari</div><div class="settings-item-desc">Jumlah kata baru yang ingin ditambah setiap hari</div></div>
+          <select class="select-inline" onchange="savePref('dailyGoal',parseInt(this.value))">${[5,10,15,20].map(n=>`<option value="${n}"${prefs.dailyGoal===n?' selected':''}>${n} kata</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-header">🔊 Suara</div>
+        <div class="settings-item">
+          <div class="settings-item-info"><div class="settings-item-label">Aksen Pengucapan</div><div class="settings-item-desc">Pilih aksen Text-to-Speech (bekerja offline)</div></div>
+          <select class="select-inline" onchange="savePref('accent',this.value)">
+            <option value="us"${prefs.accent==='us'?' selected':''}>🇺🇸 American</option>
+            <option value="uk"${prefs.accent==='uk'?' selected':''}>🇬🇧 British</option>
+          </select>
+        </div>
+        <div class="settings-item">
+          <div class="settings-item-info"><div class="settings-item-label">Test Suara</div><div class="settings-item-desc">Klik untuk menguji Text-to-Speech (offline)</div></div>
+          <button class="btn btn-secondary btn-sm" onclick="Speech.speak('Hello, welcome to VocabMaster!',Storage.get('prefs',{}).accent||'us')">🔊 Test</button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-header">🌙 Tampilan</div>
+        <div class="settings-item">
+          <div class="settings-item-info"><div class="settings-item-label">Mode Malam</div><div class="settings-item-desc">Tampilan gelap untuk kenyamanan mata</div></div>
+          <button class="toggle-switch${isDark?' on':''}" id="dark-toggle" onclick="toggleTheme()"></button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-header">📱 Offline & PWA</div>
+        <div class="settings-item">
+          <div class="settings-item-info"><div class="settings-item-label">Status Offline</div><div class="settings-item-desc">Semua fitur belajar (flashcard, kuis, game) bekerja offline</div></div>
+          <span style="font-size:11px;font-weight:700;color:var(--easy);">✅ Siap</span>
+        </div>
+        <div class="settings-item">
+          <div class="settings-item-info"><div class="settings-item-label">Pasang sebagai App</div><div class="settings-item-desc">Install VocabMaster sebagai Progressive Web App</div></div>
+          <button class="btn btn-secondary btn-sm" onclick="PWA.install()">📲 Install</button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-header">💾 Data</div>
+        <div class="settings-item">
+          <div class="settings-item-info"><div class="settings-item-label">Ekspor Koleksi JSON</div><div class="settings-item-desc">Unduh semua kata sebagai file backup</div></div>
+          <button class="btn btn-secondary btn-sm" onclick="exportWords()">📤 Ekspor</button>
+        </div>
+        <div class="settings-item">
+          <div class="settings-item-info"><div class="settings-item-label">Reset Semua Data</div><div class="settings-item-desc" style="color:var(--hard)">⚠️ Hapus semua kata & statistik</div></div>
+          <button class="btn btn-danger btn-sm" onclick="resetAllData()">🗑️ Reset</button>
+        </div>
+        <div class="settings-item">
+          <div class="settings-item-info"><div class="settings-item-label">Keluar</div><div class="settings-item-desc">Logout dari akun</div></div>
+          <button class="btn btn-secondary btn-sm" onclick="Auth.logout()">👋 Logout</button>
+        </div>
+      </div>
+      <div style="margin-top:18px;text-align:center;">
+        <p style="font-size:11px;color:var(--ink4);">VocabMaster v1.0 Offline · Tidak memerlukan internet · Data tersimpan lokal</p>
+        <p style="font-size:10px;color:var(--ink4);margin-top:4px;">Speech API bekerja offline · Chart dibuat dengan Canvas native</p>
+      </div>`;
+  }
+};
+
+/* =========================================================
+   FLASHCARD
+   ========================================================= */
+const Flashcard = {
+  _q:[],_i:0,_flipped:false,
+  init() { this._q=Utils.shuffle(Words.getDue()); this._i=0; this._flipped=false; this.render(); },
+  render() {
+    const root=document.getElementById('flashcard-root'); if(!root)return;
+    if(!this._q.length){
+      root.innerHTML=`<div style="text-align:center;padding:60px 20px;"><div style="font-size:52px;margin-bottom:14px;">🎉</div><h3 style="font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:7px;">Semua Kata Sudah Ditinjau!</h3><p style="color:var(--ink3);font-size:13px;margin-bottom:18px;">Tidak ada kata yang perlu ditinjau hari ini. Tambah kata baru atau kembali besok!</p><button class="btn btn-primary" onclick="navigate('collection')">📖 Koleksi</button></div>`;
+      return;
+    }
+    const w=this._q[this._i];
+    const acc=(Storage.get('prefs',{})||{}).accent||'us';
+    const PL={noun:'Noun',verb:'Verb',adjective:'Adj',adverb:'Adv',phrase:'Phrase',idiom:'Idiom'};
+    const pct=Math.round((this._i/this._q.length)*100);
+    root.innerHTML=`
+      <div class="flashcard-container">
+        <div class="flashcard-progress" style="max-width:460px;">
+          <div class="flashcard-progress-text"><span>${this._i+1} / ${this._q.length}</span><span>${pct}% selesai</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="scene" id="fc-scene" onclick="Flashcard.flip()">
+          <div class="card-inner" id="fc-inner">
+            <div class="card-face front">
+              <button class="flashcard-speaker" onclick="event.stopPropagation();Speech.speak('${Utils.esc(w.word)}','${acc}')">🔊</button>
+              <div class="card-face-hint">Tap untuk lihat definisi</div>
+              <div class="card-word">${Utils.esc(w.word)}</div>
+              ${w.phonetic?`<div class="card-phonetic">${Utils.esc(w.phonetic)}</div>`:''}
+              <span class="card-pos-badge chip-pos pos-${w.pos}">${PL[w.pos]||w.pos}</span>
+            </div>
+            <div class="card-face back">
+              <button class="flashcard-speaker" onclick="event.stopPropagation();Speech.speak('${Utils.esc(w.word)}','${acc}')">🔊</button>
+              <div class="card-def">${Utils.esc(w.definition)}</div>
+              ${w.example?`<div class="card-example">"${Utils.esc(w.example)}"</div>`:''}
+            </div>
+          </div>
+        </div>
+        <div id="fc-ratings" style="display:none;width:min(460px,100%)">
+          <p style="text-align:center;font-size:12px;color:var(--ink4);margin-bottom:10px;">Seberapa mudah kamu mengingat kata ini?</p>
+          <div class="flashcard-ratings">
+            <button class="rating-btn hard" onclick="Flashcard.rate(0)">😰 Sulit</button>
+            <button class="rating-btn good" onclick="Flashcard.rate(1)">😊 Baik</button>
+            <button class="rating-btn easy" onclick="Flashcard.rate(2)">🚀 Mudah</button>
+          </div>
+        </div>
+        <div style="text-align:center;margin-top:14px;">
+          <button class="btn btn-ghost btn-sm" onclick="Flashcard.skip()">Lewati →</button>
+        </div>
+      </div>`;
+  },
+  flip() { this._flipped=!this._flipped; document.getElementById('fc-scene')?.classList.toggle('flipped',this._flipped); if(this._flipped)document.getElementById('fc-ratings').style.display='block'; },
+  rate(q) {
+    const w=this._q[this._i];
+    Words.update(w.id,{sr:SR.update(w,q),timesShown:w.timesShown+1,correct:w.correct+(q>=1?1:0),wrong:w.wrong+(q<1?1:0)});
+    this._next();
+  },
+  skip() { this._next(); },
+  _next() { this._i++; this._flipped=false; if(this._i>=this._q.length){Confetti.fire();Toast.show('Sesi flashcard selesai! Keren! 🎉','success');} this.render(); }
+};
+
+/* =========================================================
+   QUIZ
+   ========================================================= */
+const Quiz = {
+  _q:[],_cur:0,_score:0,_ans:false,
+  init() {
+    const words=Words.getAll();
+    if(words.length<4){ document.getElementById('quiz-root').innerHTML=`<div class="empty-state"><div class="empty-state-icon">📝</div><h3>Koleksi Kurang</h3><p>Tambahkan minimal 4 kata untuk kuis!</p><button class="btn btn-primary" onclick="openAddWord()">+ Tambah</button></div>`; return; }
+    this._q=Utils.shuffle(words).slice(0,Math.min(10,words.length)).map(w=>{
+      const oth=Utils.shuffle(words.filter(x=>x.id!==w.id)).slice(0,3);
+      return {word:w,options:Utils.shuffle([w.word,...oth.map(x=>x.word)]),answer:w.word};
+    });
+    this._cur=0;this._score=0;this._ans=false;this.render();
+  },
+  render() {
+    const root=document.getElementById('quiz-root'); if(!root)return;
+    if(this._cur>=this._q.length){this.result();return;}
+    const q=this._q[this._cur];
+    const pct=Math.round((this._cur/this._q.length)*100);
+    root.innerHTML=`
+      <div class="quiz-container">
+        <div class="flashcard-progress">
+          <div class="flashcard-progress-text"><span>Soal ${this._cur+1}/${this._q.length}</span><span>Skor: ${this._score}</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="quiz-q-num">Pilih kata yang tepat untuk definisi berikut:</div>
+        <div class="quiz-question">"${Utils.esc(q.word.definition)}"</div>
+        <div class="quiz-options">${q.options.map(o=>`<div class="quiz-option" onclick="Quiz.answer('${Utils.esc(o)}',this)">${Utils.esc(o)}</div>`).join('')}</div>
+        <div class="quiz-feedback" id="quiz-fb"></div>
+        <div id="quiz-next" style="margin-top:14px;display:none;"><button class="btn btn-primary btn-full" onclick="Quiz.next()">${this._cur+1<this._q.length?'Lanjut →':'Lihat Hasil 🎉'}</button></div>
+      </div>`;
+  },
+  answer(sel,el) {
+    if(this._ans)return; this._ans=true;
+    const q=this._q[this._cur];
+    const ok=sel===q.answer;
+    if(ok){this._score++;el.classList.add('correct');}else{el.classList.add('wrong');document.querySelectorAll('.quiz-option').forEach(o=>{if(o.textContent.trim()===q.answer)o.classList.add('correct');});}
+    document.querySelectorAll('.quiz-option').forEach(o=>o.classList.add('disabled'));
+    const fb=document.getElementById('quiz-fb');
+    fb.className=`quiz-feedback show ${ok?'correct':'wrong'}`;
+    fb.innerHTML=ok?`✅ Benar! Lanjutkan!`:`❌ Jawaban benar: <strong>${Utils.esc(q.answer)}</strong>`;
+    document.getElementById('quiz-next').style.display='block';
+    Words.update(q.word.id,{timesShown:q.word.timesShown+1,correct:q.word.correct+(ok?1:0),wrong:q.word.wrong+(ok?0:1)});
+  },
+  next() { this._cur++;this._ans=false;this.render(); },
+  result() {
+    const pct=Math.round((this._score/this._q.length)*100);
+    if(pct===100)Confetti.fire();
+    document.getElementById('quiz-root').innerHTML=`
+      <div style="text-align:center;padding:40px 20px;">
+        <div class="quiz-score">${pct}%</div>
+        <div class="quiz-score-label">${pct>=80?'🏆':pct>=60?'😊':'💪'} ${this._score} dari ${this._q.length} benar</div>
+        <p style="font-size:13px;color:var(--ink3);margin-bottom:22px;">${pct>=80?'Luar biasa!':pct>=60?'Bagus! Terus berlatih.':'Jangan menyerah! Konsistensi adalah kunci.'}</p>
+        <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="Quiz.init()">🔄 Ulangi</button>
+          <button class="btn btn-secondary" onclick="navigate('flashcard')">🃏 Flashcard</button>
+          <button class="btn btn-secondary" onclick="navigate('dashboard')">🏠 Dasbor</button>
+        </div>
+      </div>`;
+  }
+};
+
+/* =========================================================
+   MATCHING GAME
+   ========================================================= */
+const MatchGame = {
+  _pairs:[],_sel:null,_matched:0,_timer:null,_secs:0,_wrong:0,
+  init() {
+    clearInterval(this._timer);
+    const words=Words.getAll();
+    if(words.length<4){ document.getElementById('match-root').innerHTML=`<div class="empty-state"><div class="empty-state-icon">🎯</div><h3>Koleksi Kurang</h3><p>Tambahkan minimal 4 kata!</p><button class="btn btn-primary" onclick="openAddWord()">+ Tambah</button></div>`; return; }
+    this._pairs=Utils.shuffle(words).slice(0,Math.min(6,words.length));
+    this._sel=null;this._matched=0;this._secs=0;this._wrong=0;
+    this._timer=setInterval(()=>{this._secs++;const e=document.getElementById('match-timer');if(e)e.textContent=this._fmt(this._secs);},1000);
+    this.render();
+  },
+  _fmt(s){const m=Math.floor(s/60);return `${m}:${(s%60).toString().padStart(2,'0')}`;},
+  render() {
+    const root=document.getElementById('match-root');if(!root)return;
+    const wds=Utils.shuffle(this._pairs.map(p=>({id:p.id,text:p.word,type:'word'})));
+    const dfs=Utils.shuffle(this._pairs.map(p=>({id:p.id,text:p.definition.slice(0,55)+(p.definition.length>55?'…':''),type:'def'})));
+    root.innerHTML=`
+      <div class="match-container">
+        <div class="match-header">
+          <div><h3 style="font-family:var(--font-display);font-size:17px;font-weight:700;">🎯 Permainan Menjodohkan</h3><p style="font-size:12px;color:var(--ink3);">Cocokkan kata dengan definisinya</p></div>
+          <div class="match-timer" id="match-timer">0:00</div>
+        </div>
+        <div class="match-grid">
+          <div class="match-col">${wds.map(w=>`<div class="match-item" id="mi-word-${w.id}" data-id="${w.id}" data-type="word" onclick="MatchGame.select(this)">${Utils.esc(w.text)}</div>`).join('')}</div>
+          <div class="match-col">${dfs.map(d=>`<div class="match-item" id="mi-def-${d.id}" data-id="${d.id}" data-type="def" onclick="MatchGame.select(this)">${Utils.esc(d.text)}</div>`).join('')}</div>
+        </div>
+        <div style="margin-top:14px;"><button class="btn btn-secondary btn-sm" onclick="MatchGame.init()">🔄 Mulai Ulang</button></div>
+      </div>`;
+  },
+  select(el) {
+    if(el.classList.contains('matched'))return;
+    if(!this._sel){this._sel=el;el.classList.add('selected');return;}
+    if(this._sel===el){el.classList.remove('selected');this._sel=null;return;}
+    if(this._sel.dataset.type===el.dataset.type){
+      this._sel.classList.remove('selected');
+      document.querySelectorAll('.match-item.selected').forEach(e=>e.classList.remove('selected'));
+      el.classList.add('selected');this._sel=el;return;
+    }
+    if(this._sel.dataset.id===el.dataset.id){
+      this._sel.classList.remove('selected');this._sel.classList.add('matched');
+      el.classList.add('matched');this._matched++;this._sel=null;
+      if(this._matched===this._pairs.length)this._finish();
+    } else {
+      this._wrong++;
+      el.classList.add('wrong');this._sel.classList.add('wrong');
+      const p=this._sel;this._sel=null;
+      setTimeout(()=>{el.classList.remove('wrong','selected');p.classList.remove('wrong','selected');},600);
+    }
+  },
+  _finish() {
+    clearInterval(this._timer);Confetti.fire();
+    const t=this._fmt(this._secs);Toast.show(`🎉 Selesai! Waktu: ${t} · Salah: ${this._wrong}×`,'success');
+    setTimeout(()=>{
+      const r=document.getElementById('match-root');
+      if(r)r.insertAdjacentHTML('afterbegin',`<div style="text-align:center;padding:22px;background:rgba(0,200,150,.1);border:1px solid rgba(0,200,150,.3);border-radius:var(--radius);margin-bottom:14px;"><div style="font-size:36px;margin-bottom:7px;">🏆</div><h3 style="font-family:var(--font-display);font-size:18px;font-weight:700;">Selesai!</h3><p style="color:var(--ink3);font-size:13px;">Waktu: <strong>${t}</strong> · Kesalahan: <strong>${this._wrong}</strong></p><button class="btn btn-primary" style="margin-top:10px;" onclick="MatchGame.init()">🎮 Main Lagi</button></div>`);
+    },300);
+  }
+};
+
+/* =========================================================
+   SENTENCE GENERATOR
+   ========================================================= */
+function generateSentences(wordId) {
+  const w=Words.getById(wordId); if(!w)return;
+  const sentences=SentenceGen.generate(w,w.pos);
+  const acc=(Storage.get('prefs',{})||{}).accent||'us';
+  document.getElementById('word-detail-body').innerHTML=`
+    <div style="margin-bottom:14px;">
+      <h3 style="font-family:var(--font-display);font-size:17px;font-weight:700;margin-bottom:3px;">✨ Kalimat untuk "<em>${Utils.esc(w.word)}</em>"</h3>
+      <p style="font-size:12px;color:var(--ink3);">Dibuat offline menggunakan template cerdas</p>
+    </div>
+    ${sentences.map(s=>`
+      <div class="sentence-card">
+        <div class="sentence-text">${Utils.esc(s.en).replace(new RegExp('\\b'+Utils.esc(w.word)+'\\b','gi'),m=>`<span class="sentence-highlight">${m}</span>`)}</div>
+        <div class="sentence-translation">🇮🇩 ${Utils.esc(s.id)}</div>
+        <div class="sentence-actions">
+          <button class="btn btn-secondary btn-sm" onclick="Speech.speak(\`${Utils.esc(s.en)}\`,'${acc}')">🔊</button>
+          <button class="btn btn-success btn-sm" onclick="saveEx('${wordId}',\`${Utils.esc(s.en)}\`)">💾 Simpan</button>
+        </div>
+      </div>`).join('')}
+    <button class="btn btn-secondary btn-full" style="margin-top:8px;" onclick="closeWordDetail()">Tutup</button>`;
+  document.getElementById('word-detail-modal').classList.add('open');
+}
+function saveEx(wordId,sentence){Words.update(wordId,{example:sentence});Toast.show('Contoh kalimat disimpan! 📝','success');}
+
+/* =========================================================
+   WORD DETAIL
+   ========================================================= */
+function showWordDetail(wordId) {
+  const w=Words.getById(wordId);if(!w)return;
+  const PL={noun:'Noun',verb:'Verb',adjective:'Adjective',adverb:'Adverb',phrase:'Phrase',idiom:'Idiom'};
+  const pct=w.timesShown>0?Math.round((w.correct/w.timesShown)*100):0;
+  const acc=(Storage.get('prefs',{})||{}).accent||'us';
+  document.getElementById('word-detail-body').innerHTML=`
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:3px;">
+      <div class="detail-word">${Utils.esc(w.word)}</div>
+      <button class="btn btn-icon btn-sm" onclick="Speech.speak('${Utils.esc(w.word)}','${acc}')">🔊</button>
+    </div>
+    ${w.phonetic?`<div class="detail-phonetic">${Utils.esc(w.phonetic)}</div>`:''}
+    <span class="detail-pos-badge chip-pos pos-${w.pos}">${PL[w.pos]||w.pos}</span>
+    <div class="detail-stats">
+      <div class="detail-stat"><div class="detail-stat-val">${w.timesShown}</div><div class="detail-stat-lbl">Dilatih</div></div>
+      <div class="detail-stat"><div class="detail-stat-val">${pct}%</div><div class="detail-stat-lbl">Akurasi</div></div>
+      <div class="detail-stat"><div class="detail-stat-val">${w.sr?.interval||1}</div><div class="detail-stat-lbl">Interval (hr)</div></div>
+    </div>
+    <div class="detail-section"><div class="detail-section-label">📘 Definisi</div><div class="detail-def">${Utils.esc(w.definition)}</div></div>
+    ${w.example?`<div class="detail-section"><div class="detail-section-label">💬 Contoh Kalimat</div><div class="detail-example">"${Utils.esc(w.example)}"</div></div>`:''}
+    ${w.note?`<div class="detail-section"><div class="detail-section-label">💡 Catatan / Mnemonik</div><div class="detail-note">${Utils.esc(w.note)}</div></div>`:''}
+    <div style="color:var(--ink4);font-size:10px;margin-bottom:14px;">Ditambah: ${Utils.formatDate(w.addedAt)}</div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;">
+      <button class="btn btn-primary btn-sm" onclick="generateSentences('${w.id}')">✨ Buat Kalimat</button>
+      <button class="btn btn-secondary btn-sm" onclick="closeWordDetail();navigate('flashcard')">🃏 Latihan</button>
+      <button class="btn btn-danger btn-sm" onclick="confirmDelete('${w.id}');closeWordDetail()">🗑️ Hapus</button>
+    </div>`;
+  document.getElementById('word-detail-modal').classList.add('open');
+}
+function closeWordDetail(){document.getElementById('word-detail-modal').classList.remove('open');}
+
+/* =========================================================
+   ADD WORD MODAL
+   ========================================================= */
+let _apiData=null;
+function openAddWord(){
+  _apiData=null;
+  ['word-input','phonetic-input','def-input','example-input','note-input'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  document.getElementById('pos-input').value='noun';
+  document.getElementById('api-result').classList.remove('show');
+  document.getElementById('add-word-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('word-input')?.focus(),100);
+}
+function closeAddWord(){document.getElementById('add-word-modal').classList.remove('open');}
+
+async function fetchDefinition(){
+  const word=document.getElementById('word-input').value.trim();
+  if(!word){Toast.show('Masukkan kata terlebih dahulu!','error');return;}
+  if(!navigator.onLine){
+    document.getElementById('api-offline-note').style.display='block';
+    document.getElementById('api-result').classList.add('show');
+    document.getElementById('api-word').textContent='Offline';
+    document.getElementById('api-phonetic').textContent='';
+    document.getElementById('api-defs').textContent='Tidak dapat mencari — tidak ada koneksi internet. Isi definisi manual.';
+    return;
+  }
+  document.getElementById('api-offline-note').style.display='none';
+  const btn=document.getElementById('fetch-btn');
+  btn.innerHTML='<span class="spinner"></span>';btn.disabled=true;
+  const data=await DictAPI.fetch(word);
+  btn.innerHTML='🔍 Cari';btn.disabled=false;
+  if(!data){Toast.show('Kata tidak ditemukan. Isi manual yuk!','info','ℹ️');return;}
+  _apiData=data;
+  document.getElementById('api-word').textContent=data.word;
+  document.getElementById('api-phonetic').textContent=data.phonetic||'';
+  document.getElementById('api-defs').innerHTML=data.meanings.map(m=>`<div style="margin-bottom:5px;"><strong style="color:var(--accent);font-size:10px;">${m.pos}</strong>: ${Utils.esc(m.def)}</div>`).join('');
+  document.getElementById('api-result').classList.add('show');
+  Toast.show('Definisi ditemukan! ✅','success');
+}
+
+function applyApiResult(){
+  if(!_apiData)return;
+  document.getElementById('phonetic-input').value=_apiData.phonetic||'';
+  if(_apiData.meanings.length>0){
+    const m=_apiData.meanings[0];
+    document.getElementById('def-input').value=`[${m.pos}] ${m.def}`;
+    if(m.example)document.getElementById('example-input').value=m.example;
+    const pm={noun:'noun',verb:'verb',adjective:'adjective',adverb:'adverb'};
+    document.getElementById('pos-input').value=pm[m.pos]||'noun';
+  }
+  Toast.show('Hasil kamus diterapkan!','success');
+}
+
+function saveWord(){
+  const word=document.getElementById('word-input').value.trim();
+  const pos=document.getElementById('pos-input').value;
+  const phonetic=document.getElementById('phonetic-input').value.trim();
+  const def=document.getElementById('def-input').value.trim();
+  const example=document.getElementById('example-input').value.trim();
+  const note=document.getElementById('note-input').value.trim();
+  let valid=true;
+  if(!/^[a-zA-Z\s\-']+$/.test(word)||!word){document.getElementById('word-error').classList.add('show');valid=false;}else document.getElementById('word-error').classList.remove('show');
+  if(!def){document.getElementById('def-error').classList.add('show');valid=false;}else document.getElementById('def-error').classList.remove('show');
+  if(!valid)return;
+  Words.add({word,pos,phonetic,definition:def,example,note});
+  closeAddWord();
+  Toast.show(`"${word}" berhasil ditambahkan! 🎉`,'success');
+  const stats=Words.getStats();
+  const prefs=Storage.get('prefs',{dailyGoal:5});
+  if(stats.addedToday>=prefs.dailyGoal)setTimeout(()=>{Confetti.fire();Toast.show('🎯 Target harian tercapai!','success');},400);
+  if(Router._current==='collection'||Router._current==='dashboard')Pages.render(Router._current);
+}
+
+/* =========================================================
+   COLLECTION ACTIONS
+   ========================================================= */
+function filterCollection(q){const r=q?Words.search(q):Words.getAll();const g=document.getElementById('word-cards-grid');if(g)g.innerHTML=Pages._cardList(r);}
+function filterByPos(pos,el){document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');const g=document.getElementById('word-cards-grid');if(g)g.innerHTML=Pages._cardList(Words.getByPos(pos));}
+function confirmDelete(id){const w=Words.getById(id);if(!w)return;if(confirm(`Hapus "${w.word}"?\nTindakan ini tidak dapat dibatalkan.`)){Words.delete(id);if(Router._current==='collection')Pages.render('collection');if(Router._current==='dashboard')Pages.render('dashboard');}}
+
+/* =========================================================
+   EXPORT / IMPORT
+   ========================================================= */
+function exportWords(){
+  const data={exported:new Date().toISOString(),appVersion:'1.0-offline',words:Words.getAll()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`vocabmaster_backup_${Utils.dateKey()}.json`;
+  a.click();URL.revokeObjectURL(url);
+  Toast.show('Koleksi diekspor! 📤','success');
+}
+function importWords(input){
+  const file=input.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      const words=data.words||data;
+      if(!Array.isArray(words))throw new Error();
+      let count=0;words.forEach(w=>{if(w.word&&w.definition){Words.add(w);count++;}});
+      Toast.show(`${count} kata diimpor! 📥`,'success');Pages.render(Router._current);
+    }catch{Toast.show('File tidak valid!','error');}
+  };
+  r.readAsText(file);input.value='';
+}
+
+/* =========================================================
+   SETTINGS HELPERS
+   ========================================================= */
+function savePref(key,value){const p=Storage.get('prefs',{});p[key]=value;Storage.set('prefs',p);Toast.show('Pengaturan disimpan','success');}
+function resetAllData(){if(!confirm('Reset semua data?'))return;if(!confirm('Yakin? Data tidak bisa dikembalikan!'))return;Storage.remove('words');Storage.remove('daily_added');Storage.remove('streak');Words.load();Toast.show('Data direset','info');navigate('dashboard');}
+
+/* =========================================================
+   THEME
+   ========================================================= */
+function toggleTheme(){
+  const isDark=document.documentElement.dataset.theme==='dark';
+  document.documentElement.dataset.theme=isDark?'':'dark';
+  document.querySelector('.theme-toggle').textContent=isDark?'🌙':'☀️';
+  savePref('darkMode',!isDark);
+  const t=document.getElementById('dark-toggle');if(t)t.classList.toggle('on',!isDark);
+}
+
+function toggleSidebar(open){
+  document.getElementById('sidebar').classList.toggle('open',open);
+  document.getElementById('sidebar-overlay').classList.toggle('open',open);
+}
+
+/* =========================================================
+   ONBOARDING
+   ========================================================= */
+const Onboarding = {
+  _step:0,
+  _steps:[
+    {icon:'📚',title:'Selamat Datang di VocabMaster!',desc:'Aplikasi pembelajaran kosakata Bahasa Inggris yang berfungsi <strong>sepenuhnya offline</strong>. Semua data tersimpan di perangkat Anda — tidak perlu internet untuk belajar!'},
+    {icon:'✏️',title:'Tambah Kata dengan Mudah',desc:'Klik tombol "+" untuk menambah kata baru. Gunakan fitur "Cari" untuk mengambil definisi otomatis dari kamus (memerlukan internet sekali saja).'},
+    {icon:'🚀',title:'Latih dengan Berbagai Mode',desc:'Gunakan <strong>Flashcard</strong> (SM-2), <strong>Kuis Harian</strong>, dan <strong>Permainan Menjodohkan</strong> — semuanya bekerja <strong>100% offline</strong>! Text-to-Speech juga tersedia offline.'},
+  ],
+  show(){if(Storage.get('onboarded'))return;this._step=0;this._render();document.getElementById('onboarding').classList.add('open');},
+  _render(){
+    const s=this._steps[this._step];
+    document.getElementById('ob-dots').innerHTML=this._steps.map((_,i)=>`<div class="step-dot${i===this._step?' active':''}"></div>`).join('');
+    document.getElementById('ob-content').innerHTML=`<div class="onboarding-icon">${s.icon}</div><div class="onboarding-title">${s.title}</div><div class="onboarding-desc">${s.desc}</div>`;
+    document.getElementById('ob-prev-btn').style.visibility=this._step===0?'hidden':'visible';
+    document.getElementById('ob-next-btn').textContent=this._step===this._steps.length-1?'Mulai Belajar! 🚀':'Lanjut →';
+  },
+  next(){if(this._step<this._steps.length-1){this._step++;this._render();}else{document.getElementById('onboarding').classList.remove('open');Storage.set('onboarded',true);}},
+  prev(){if(this._step>0){this._step--;this._render();}},
+};
+function obNext(){Onboarding.next();}
+function obPrev(){Onboarding.prev();}
+
+/* =========================================================
+   ONLINE / OFFLINE STATUS
+   ========================================================= */
+function updateOnlineStatus(){
+  const ind=document.getElementById('offline-indicator');
+  if(!ind)return;
+  if(navigator.onLine){ind.className='offline-indicator online';ind.innerHTML='🟢 Online';}
+  else{ind.className='offline-indicator offline';ind.innerHTML='📡 Offline';}
+}
+
+/* =========================================================
+   APP INIT
+   ========================================================= */
+const App = {
+  init(){
+    Words.load();
+    const prefs=Storage.get('prefs',{});
+    if(prefs.darkMode){document.documentElement.dataset.theme='dark';document.querySelector('.theme-toggle').textContent='☀️';}
+    navigate('dashboard');
+    updateOnlineStatus();
+    setTimeout(()=>Onboarding.show(),600);
+  }
+};
+
+/* =========================================================
+   BOOTSTRAP
+   ========================================================= */
+document.addEventListener('DOMContentLoaded',()=>{
+  // Register Service Worker for offline caching
+  PWA.register();
+  PWA.initInstallPrompt();
+
+  // Check existing session
+  if(Auth.checkSession()){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app-shell').classList.add('active');
+    const email=Auth._user, name=email.split('@')[0];
+    document.getElementById('sidebar-name').textContent=name;
+    document.getElementById('sidebar-email').textContent=email;
+    document.getElementById('sidebar-avatar').textContent=name[0].toUpperCase();
+    App.init();
+  }
+
+  // Login keyboard
+  document.getElementById('login-password').addEventListener('keydown',e=>{if(e.key==='Enter')Auth.login();});
+  document.getElementById('login-email').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('login-password').focus();});
+
+  // Modal overlay close
+  ['add-word-modal','word-detail-modal'].forEach(id=>{
+    const el=document.getElementById(id);
+    el?.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');});
+  });
+
+  // Online/offline
+  window.addEventListener('offline',()=>{
+    updateOnlineStatus();
+    Toast.show('Mode Offline — Fitur belajar tetap tersedia! 📡','info','📡');
+  });
+  window.addEventListener('online',()=>{
+    updateOnlineStatus();
+    Toast.show('Koneksi internet kembali! 🌐','success');
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){
+      document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));
+    }
+  });
+});
+</script>
+</body>
+</html>
